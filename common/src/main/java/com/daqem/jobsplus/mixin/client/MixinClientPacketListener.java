@@ -16,7 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 @Mixin(ClientPacketListener.class)
 public class MixinClientPacketListener {
 
-    @Inject(method = "handleSystemChat", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleSystemChat(Lnet/minecraft/network/protocol/game/ClientboundSystemChatPacket;)V", at = @At("HEAD"), cancellable = true)
     public void handleSystemChat(ClientboundSystemChatPacket packet, CallbackInfo ci) {
         Component content = packet.content();
         if (content.getContents() instanceof TranslatableContents translatableContents) {

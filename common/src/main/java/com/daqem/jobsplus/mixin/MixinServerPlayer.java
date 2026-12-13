@@ -215,7 +215,7 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         this.jobsplus$jobs.forEach(Job::markPowerupsDirty);
     }
 
-    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData")
+    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V")
     public void addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
         output.store("JobsPlus", ServerPlayerData.CODEC, new ServerPlayerData(
                 this.jobsplus$jobs,
@@ -223,7 +223,7 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         );
     }
 
-    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData")
+    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V")
     public void readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
         input.read("JobsPlus", ServerPlayerData.CODEC).ifPresent(serverPlayerData -> {
             this.jobsplus$jobs = serverPlayerData.jobs().stream()
@@ -253,7 +253,7 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         }
     }
 
-    @Inject(at = @At("HEAD"), method = "die")
+    @Inject(at = @At("HEAD"), method = "die(Lnet/minecraft/world/damagesource/DamageSource;)V")
     public void dieHead(DamageSource source, CallbackInfo ci) {
         if (JobsPlusConfig.loseExpOnDeath.get()) {
             Double percentLoss = JobsPlusConfig.expLossPercentage.get();

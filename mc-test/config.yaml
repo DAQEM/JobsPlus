@@ -1,0 +1,24 @@
+mod_id: jobsplus
+mc_version: "26.3"
+loaders: [fabric, neoforge]
+launcher:
+  mode: gradle_dev
+  fabric_loader_version: "0.20.1"
+  neoforge_version: "26.3.0.119"
+  loader_extra_mods:
+    fabric:
+      - "net.fabricmc.fabric-api:fabric-api:0.169.0+26.3"
+      - "com.daqem.knot:knot-fabric:22.2.10"
+      - "com.daqem.uilib:uilib-fabric:22.1.1"
+      - "com.daqem.yamlconfig:yamlconfig-fabric:22.1.1"
+      - "com.daqem.arc:arc-fabric:22.2.0"
+      - "com.daqem.itemrestrictions:itemrestrictions-fabric:22.1.0"
+    neoforge:
+      - "com.daqem.knot:knot-neoforge:22.2.10"
+      - "com.daqem.uilib:uilib-neoforge:22.1.1"
+      - "com.daqem.yamlconfig:yamlconfig-neoforge:22.1.1"
+      - "com.daqem.arc:arc-neoforge:22.2.0"
+      - "com.daqem.itemrestrictions:itemrestrictions-neoforge:22.1.0"
+error_policy:
+  fail_on_log_error: true
+  ignore_patterns: []
