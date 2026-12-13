@@ -20,7 +20,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -137,7 +136,7 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
 
     @Override
     public void jobsplus$addCoins(double coins) {
-        this.jobsplus$setCoins(Mth.clamp(this.jobsplus$coins + coins, 0, Double.MAX_VALUE));
+        this.jobsplus$setCoins(Math.clamp(this.jobsplus$coins + coins, 0, Double.MAX_VALUE));
     }
 
     @Override

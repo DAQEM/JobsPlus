@@ -4,6 +4,20 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [23.2.0] - 2026-12-13
+
+### Changed
+- Ported Jobs+ and `testmod` from Minecraft 26.3 to Minecraft 26.4 across Fabric and NeoForge:
+  - Updated dependencies to Fabric API `0.169.4+26.4`, NeoForge `26.4.0.31-beta`, and NeoForm `26.4-1`.
+  - Updated DAQEM library dependencies to Knot `23.2.12`, UILib `23.1.0`, YAMLConfig `23.1.0`, ArcLib `23.2.0`, and ItemRestrictions `23.1.0`.
+  - Updated build tooling to Fabric Loom `1.20.2` and Gradle `9.9.4`, which are required to set up Minecraft 26.4.
+  - Updated `supported_minecraft_versions` to `26.4`, `rootProject.name` in `settings.gradle` to `JobsPlus 26.4`, the `mc-test` configuration, and GitHub Actions workflow branch triggers (`publish.yml` → `26.4`, `test.yml` → `26.4-dev`).
+- Migrated `JobArgument`, `PowerupArgument`, and `EnumArgument` from the removed `ArgumentTypeInfo`/`SingletonArgumentInfo` and `SharedSuggestionProvider` to `SerializableArgument` and `SuggestionContext`, and registered their `SerializableArgument.Type`s on both loaders.
+- Migrated `/job` and `/jobsplus` permission checks to `Commands.hasPermission(...)`, and numeric arguments to Minecraft's `IntegerArgument` and `DoubleArgument`, as Minecraft 26.4 rejects custom predicates and raw Brigadier argument types at startup.
+- Migrated screens, widgets, and toasts to the new `GuiGraphicsExtractor`-only render methods, `GuiPipeline.TEXTURED`, and `isHighlighted()`.
+- Updated `ServerLevelMixin` for the `Level` constructor's removed `isDebug` and `biomeZoomSeed` parameters.
+- Updated `EventKeyPressed` for the new `KeyEvent` repeat flag and `JobsPlusSoundManager` for `Holder<SoundEvent>` UI sounds, and replaced the removed `Mth.clamp` with `Math.clamp`.
+
 ## [22.2.0] - 2026-12-13
 
 ### Changed

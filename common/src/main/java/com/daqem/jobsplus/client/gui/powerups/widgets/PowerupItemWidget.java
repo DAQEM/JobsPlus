@@ -19,8 +19,8 @@ import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -61,7 +61,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
         this.blitSlot(guiGraphics);
     }
 
@@ -100,7 +100,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
 
     private void blitSlot(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.getSprite(),
                 this.getX(),
                 this.getY(),
@@ -131,7 +131,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
             MultiLineTextComponent descriptionComponent = new MultiLineTextComponent(0, 0, titleWidth + getWidth() + 10, description, 0xFF1E1410);
             if (getX() + getWidth() + titleWidth + 18 > guiGraphics.guiWidth()) {
                 guiGraphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         JobsPlus.API.getId("powerups/text_background"),
                         this.getX() - titleWidth - 18,
                         this.getY() + 7,
@@ -139,7 +139,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         20 + descriptionComponent.getHeight() + 6 + (this.powerup != null && this.powerup.getPowerupInstance().getRequiredLevel() > 0 ? 25 : 13)
                 );
                 guiGraphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         JobsPlus.API.getId("powerups/bar"),
                         this.getX() - titleWidth - 18,
                         this.getY() + 3,
@@ -156,7 +156,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                 );
                 if (this.powerup != null) {
                     guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             JobsPlus.API.getId("powerups/line"),
                             this.getX() - titleWidth - 12,
                             this.getY() + 29 + descriptionComponent.getHeight() + 1,
@@ -184,7 +184,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                             false
                     );
                     guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             JobsPlus.API.getId("jobs/coins"),
                             this.getX() - titleWidth - 11 + Minecraft.getInstance().font.width(price) + 2,
                             this.getY() + 29 + descriptionComponent.getHeight() + (requiredLevel > 0 ? 15 : 4),
@@ -197,7 +197,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                 descriptionComponent.extractRenderStateBase(guiGraphics, mouseX, mouseY,0, 0, 0);
             } else {
                 guiGraphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         JobsPlus.API.getId("powerups/text_background"),
                         this.getX() - 6,
                         this.getY() + 7,
@@ -205,7 +205,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         20 + descriptionComponent.getHeight() + 6 + (this.powerup != null && this.powerup.getPowerupInstance().getRequiredLevel() > 0 ? 25 : 13)
                 );
                 guiGraphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         JobsPlus.API.getId("powerups/bar"),
                         this.getX() - 6,
                         this.getY() + 3,
@@ -222,7 +222,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                 );
                 if (this.powerup != null) {
                     guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             JobsPlus.API.getId("powerups/line"),
                             this.getX(),
                             this.getY() + 29 + descriptionComponent.getHeight() + 1,
@@ -250,7 +250,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                             false
                     );
                     guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             JobsPlus.API.getId("jobs/coins"),
                             this.getX() + 1 + Minecraft.getInstance().font.width(price) + 2,
                             this.getY() + 29 + descriptionComponent.getHeight() + (requiredLevel > 0 ? 15 : 4),
