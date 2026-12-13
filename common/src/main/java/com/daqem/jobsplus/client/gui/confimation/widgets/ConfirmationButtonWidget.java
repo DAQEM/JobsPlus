@@ -35,8 +35,8 @@ public class ConfirmationButtonWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
-        super.extractContents(guiGraphics, i, j, f);
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
         this.text(guiGraphics, Minecraft.getInstance().font);
     }
 }

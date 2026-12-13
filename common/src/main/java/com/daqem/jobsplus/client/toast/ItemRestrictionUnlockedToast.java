@@ -4,9 +4,9 @@ import com.daqem.itemrestrictions.data.ItemRestriction;
 import com.daqem.jobsplus.JobsPlus;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,7 +48,7 @@ public class ItemRestrictionUnlockedToast implements Toast {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, @NotNull Font font, long l) {
         ItemRestriction entry = this.itemRestrictions.get(this.displayedItemRestrictionIndex);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         guiGraphics.text(font, entry.getIcon().getHoverName(), 30, 7, -11534256, false);
         guiGraphics.text(font, JobsPlus.API.translatable("job.item_unlocked.toast"), 30, 18, -16777216, false);
         guiGraphics.fakeItem(entry.getIcon(), 8, 8);

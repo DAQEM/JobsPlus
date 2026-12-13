@@ -7,7 +7,7 @@ import com.daqem.jobsplus.client.gui.powerups.PowerupsScreenState;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -28,14 +28,14 @@ public class PowerupsButtonWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JobsPlus.API.getId("jobs/tab_bottom"), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, JobsPlus.API.getId("jobs/tab_bottom"), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
         guiGraphics.text(
                 Minecraft.getInstance().font,
                 this.getMessage(),
                 this.getX() + 10,
                 this.getY() + 6,
-                ARGB.color(this.alpha, isHoveredOrFocused() ? this.state.getSelectedJob().getJobInstance().getColorDecimal() : 0x1E1410),
+                ARGB.color(this.alpha, isHighlighted() ? this.state.getSelectedJob().getJobInstance().getColorDecimal() : 0x1E1410),
                 false
         );
     }

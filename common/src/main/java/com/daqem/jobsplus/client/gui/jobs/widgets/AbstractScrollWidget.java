@@ -5,9 +5,8 @@ import com.daqem.jobsplus.mixin.client.AbstractScrollAreaAccessor;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class AbstractScrollWidget extends ScrollContainerWidget {
@@ -45,17 +44,19 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
     public int scrollBarY() {
         int availableHeight = this.height - this.scrollerHeight() - 8;
         int baseY = (int)(this.scrollAmount() * availableHeight / this.maxScrollAmount()) + this.getY() + 4;
-        return Mth.clamp(baseY, this.getY() + 4, this.getBottom() - this.scrollerHeight() - 4);
+        return Math.clamp(baseY, this.getY() + 4, this.getBottom() - this.scrollerHeight() - 4);
     }
 
     @Override
-    protected void extractScrollbar(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractScrollbar(@NotNull GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         if (this.scrollable()) {
             int scrollBarX = this.scrollBarX();
             int scrollerHeight = this.scrollerHeight();
             int scrollBarY = this.scrollBarY();
             guiGraphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     JobsPlus.API.getId("jobs/scroll_bar"),
                     scrollBarX + 3,
                     this.getY(),
@@ -63,10 +64,10 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
                     this.getHeight()
             );
             guiGraphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     JobsPlus.API.getId("jobs/scroll_handle"),
                     scrollBarX,
-                    Mth.clamp(
+                    Math.clamp(
                             scrollBarY,
                             this.getY() + 4,
                             this.getBottom() - scrollerHeight - 4

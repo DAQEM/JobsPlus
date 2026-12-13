@@ -4,9 +4,9 @@ import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,7 +48,7 @@ public class PowerupUnlockedToast implements Toast {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, @NotNull Font font, long l) {
         PowerupInstance entry = this.powerups.get(this.displayedPowerupIndex);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         guiGraphics.text(font, entry.getName(), 30, 7, -11534256, false);
         guiGraphics.text(font, JobsPlus.API.translatable("job.powerup_unlocked.toast"), 30, 18, -16777216, false);
         guiGraphics.fakeItem(entry.getIcon(), 8, 8);

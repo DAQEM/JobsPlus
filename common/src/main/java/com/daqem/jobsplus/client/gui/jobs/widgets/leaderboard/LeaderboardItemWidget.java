@@ -9,13 +9,12 @@ import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class LeaderboardItemWidget extends CustomButtonWidget {
@@ -38,13 +37,16 @@ public class LeaderboardItemWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         Minecraft minecraft = Minecraft.getInstance();
         JobInstance jobInstance = JobInstance.of(player.getJobLocation());
         if (jobInstance == null) return;
 
         // Render background
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(this.active, this.isHovered()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(this.active, this.isHovered()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
 
         PlayerInfo playerInfo = minecraft.getConnection() != null ? minecraft.getConnection().getPlayerInfo(player.getUuid()) : null;
         if (playerInfo == null) {
@@ -73,9 +75,9 @@ public class LeaderboardItemWidget extends CustomButtonWidget {
         this.nameComponent.setColor(getColor(player));
         this.nameComponent.extractRenderStateBase(guiGraphics, mouseX, mouseY, partialTick, this.getWidth(), this.getHeight());
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JobsPlus.API.getId("jobs/exp_bar"), getX() + 20, getY() + 13, 76, 3);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, JobsPlus.API.getId("jobs/exp_bar"), getX() + 20, getY() + 13, 76, 3);
         double expPercentage = player.getExperience() / Job.getExperienceToLevelUp(player.getLevel()) * 100;
-        int expWidth = (int) Mth.clamp(expPercentage / 100 * 75, 1, 75);
+        int expWidth = (int) Math.clamp(expPercentage / 100 * 75, 1, 75);
         guiGraphics.fill(getX() + 21, getY() + 14, getX() + 21 + expWidth, getY() + 15, jobInstance.getColorDecimal() | 0xFF000000);
     }
 

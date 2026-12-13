@@ -10,8 +10,8 @@ public class ActionScrollWidget extends AbstractScrollWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
         if (!getComponents().isEmpty()) {
             IComponent firstComponent = getComponents().getFirst();
             if (firstComponent.getHeight() > getHeight() && scrollAmount() < maxScrollAmount()) {

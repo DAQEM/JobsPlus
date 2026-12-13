@@ -8,16 +8,20 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-public class JobArgument implements ArgumentType<JobInstance> {
+public class JobArgument implements SerializableArgument.ContextFree<JobInstance> {
 
-    public static JobArgument job() {
-        return new JobArgument();
+    public static final JobArgument INSTANCE = new JobArgument();
+    public static final SerializableArgument.Type<JobArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+    public static ArgumentType<JobInstance> job() {
+        return INSTANCE.toBrigadier();
     }
 
     @Override
@@ -26,9 +30,14 @@ public class JobArgument implements ArgumentType<JobInstance> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
         Collection<Identifier> jobs = JobManager.getInstance().getJobs().keySet();
-        return SharedSuggestionProvider.suggestResource(jobs, builder);
+        return SuggestionContext.suggestResource(jobs, builder);
+    }
+
+    @Override
+    public SerializableArgument.Type<JobArgument> type() {
+        return TYPE;
     }
 
     public static JobInstance getJob(CommandContext<?> context, String name) {

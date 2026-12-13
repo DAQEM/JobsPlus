@@ -48,10 +48,10 @@ public class LeaderboardScrollWidget extends AbstractScrollWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (cachedPlayers != state.getLeaderboardPlayers()) {
             rebuildComponents();
         }
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics);
     }
 }

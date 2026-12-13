@@ -10,17 +10,21 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class PowerupArgument implements ArgumentType<PowerupInstance> {
+public class PowerupArgument implements SerializableArgument.ContextFree<PowerupInstance> {
 
-    public static PowerupArgument powerup() {
-        return new PowerupArgument();
+    public static final PowerupArgument INSTANCE = new PowerupArgument();
+    public static final SerializableArgument.Type<PowerupArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+
+    public static ArgumentType<PowerupInstance> powerup() {
+        return INSTANCE.toBrigadier();
     }
 
     @Override
@@ -29,13 +33,18 @@ public class PowerupArgument implements ArgumentType<PowerupInstance> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
         List<Identifier> powerups = new ArrayList<>();
         try {
             powerups = context.getArgument("job", JobInstance.class).getPowerups().stream().map(PowerupInstance::getIdentifier).toList();
         } catch (NullPointerException ignored) {
         }
-        return SharedSuggestionProvider.suggestResource(powerups, builder);
+        return SuggestionContext.suggestResource(powerups, builder);
+    }
+
+    @Override
+    public SerializableArgument.Type<PowerupArgument> type() {
+        return TYPE;
     }
 
     public static PowerupInstance getPowerup(CommandContext<?> context, String name) {

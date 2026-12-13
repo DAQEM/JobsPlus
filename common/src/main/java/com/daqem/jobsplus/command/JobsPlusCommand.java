@@ -5,10 +5,10 @@ import com.daqem.jobsplus.networking.s2c.ClientboundOpenHudEditorPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.knot.Knot;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.stream.Collectors;
 
@@ -35,7 +35,7 @@ public class JobsPlusCommand {
                         })
                 )
                 .then(Commands.literal("toggleexp")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer serverPlayer = context.getSource().getPlayer();
                             if (serverPlayer instanceof JobsServerPlayer jobsServerPlayer) {
@@ -47,7 +47,7 @@ public class JobsPlusCommand {
                         })
                 )
                 .then(Commands.literal("togglecoins")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer serverPlayer = context.getSource().getPlayer();
                             if (serverPlayer instanceof JobsServerPlayer jobsServerPlayer) {

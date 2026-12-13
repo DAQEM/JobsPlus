@@ -4,9 +4,9 @@ import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,7 +48,7 @@ public class LevelUpJobToast implements Toast {
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, @NotNull Font font, long l) {
         Entry entry = this.jobInstances.get(this.displayedJobInstanceIndex);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         guiGraphics.text(font, entry.jobInstance.getName(), 30, 7, -11534256, false);
         guiGraphics.text(font, JobsPlus.API.translatable("job.level_up.toast", entry.level), 30, 18, -16777216, false);
         guiGraphics.fakeItem(entry.jobInstance.getIconItem(), 8, 8);
