@@ -23,7 +23,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -44,19 +44,19 @@ public class JobManager extends SimplePreparableReloadListener<List<IActionHolde
 
     @Override
     protected @NotNull List<IActionHolder> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Map<Identifier, Resource> resourceMap = resourceManager.listResources("jobsplus/jobs", (resourceLocation) ->
+        Map<ResourceLocation, Resource> resourceMap = resourceManager.listResources("jobsplus/jobs", (resourceLocation) ->
                         resourceLocation.getPath().endsWith(".json")).entrySet().stream()
                 .collect(Collectors.toMap(entry ->
-                                Identifier.fromNamespaceAndPath(
+                                ResourceLocation.fromNamespaceAndPath(
                                         entry.getKey().getNamespace(),
                                         entry.getKey().getPath()
                                                 .substring(0, entry.getKey().getPath().length() - ".json".length())
                                                 .substring("jobsplus/jobs/".length())),
                         Map.Entry::getValue));
 
-        Map<Identifier, JsonObject> map = new HashMap<>();
-        for (Map.Entry<Identifier, Resource> entry : resourceMap.entrySet()) {
-            Identifier location = entry.getKey();
+        Map<ResourceLocation, JsonObject> map = new HashMap<>();
+        for (Map.Entry<ResourceLocation, Resource> entry : resourceMap.entrySet()) {
+            ResourceLocation location = entry.getKey();
             try (BufferedReader reader = entry.getValue().openAsReader()) {
                 JsonObject jsonElement = GsonHelper.parse(reader);
                 map.put(location, jsonElement);
@@ -88,7 +88,7 @@ public class JobManager extends SimplePreparableReloadListener<List<IActionHolde
                                     namespace = JobsPlus.MOD_ID;
                                     resourcePath = relativePath;
                                 }
-                                Identifier location = Identifier.fromNamespaceAndPath(namespace, resourcePath);
+                                ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, resourcePath);
                                 map.put(location, jsonElement);
                             } catch (Exception e) {
                                 JobsPlus.API.LOGGER.error("Parsing error loading job from config {}", path, e);
@@ -101,8 +101,8 @@ public class JobManager extends SimplePreparableReloadListener<List<IActionHolde
         List<IActionHolder> jobs = new ArrayList<>();
         List<String> excludedJobs = JobsPlusConfig.excludedJobs.get();
 
-        for (Map.Entry<Identifier, JsonObject> entry : map.entrySet()) {
-            Identifier location = entry.getKey();
+        for (Map.Entry<ResourceLocation, JsonObject> entry : map.entrySet()) {
+            ResourceLocation location = entry.getKey();
             if (excludedJobs.contains(location.toString())) {
                 continue;
             }
@@ -131,7 +131,7 @@ public class JobManager extends SimplePreparableReloadListener<List<IActionHolde
         return instance != null ? instance : new JobManager();
     }
 
-    public Map<Identifier, JobInstance> getJobs() {
+    public Map<ResourceLocation, JobInstance> getJobs() {
         return ActionHolderManager.getInstance().getActionHolders().stream()
                 .filter(actionHolder -> actionHolder instanceof JobInstance)
                 .map(actionHolder -> (JobInstance) actionHolder)

@@ -1,16 +1,16 @@
 package com.daqem.jobsplus.client.gui.jobs.components;
 
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.client.gui.GuiTooltips;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
 import java.util.function.Supplier;
 
 public class SlottedItemComponent extends SpriteComponent {
@@ -27,20 +27,14 @@ public class SlottedItemComponent extends SpriteComponent {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
-        guiGraphics.fakeItem(this.itemStack, this.getTotalX() + 4, this.getTotalY() + 4);
+        guiGraphics.renderFakeItem(this.itemStack, this.getTotalX() + 4, this.getTotalY() + 4);
         if (this.parentBounds.get().containsPoint(mouseX, mouseY) && getRectangle().containsPoint(mouseX, mouseY)) {
             Minecraft minecraft = Minecraft.getInstance();
-            guiGraphics.setTooltipForNextFrame(
-                    minecraft.font,
-                    this.itemStack.getTooltipLines(
-                            Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL
-                    ),
-                    Optional.empty(),
-                    mouseX,
-                    mouseY
-            );
+            GuiTooltips.setForNextRenderPass(this.itemStack.getTooltipLines(
+                    Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL
+            ));
         }
     }
 

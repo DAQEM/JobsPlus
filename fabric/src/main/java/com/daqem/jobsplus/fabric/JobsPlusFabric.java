@@ -5,8 +5,7 @@ import com.daqem.jobsplus.command.arguments.EnumArgument;
 import com.daqem.jobsplus.command.arguments.JobArgument;
 import com.daqem.jobsplus.command.arguments.PowerupArgument;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 
 public class JobsPlusFabric implements ModInitializer {
 
@@ -18,8 +17,9 @@ public class JobsPlusFabric implements ModInitializer {
     }
 
     private void registerCommandArgumentTypes() {
-        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, JobsPlus.API.getId("job"), JobArgument.TYPE);
-        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, JobsPlus.API.getId("powerup"), PowerupArgument.TYPE);
-        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, JobsPlus.API.getId("enum"), EnumArgument.TYPE);
+        ArgumentTypeRegistry.registerArgumentType(JobsPlus.API.getId("job"), JobArgument.class, JobArgument.TYPE);
+        ArgumentTypeRegistry.registerArgumentType(JobsPlus.API.getId("powerup"), PowerupArgument.class, PowerupArgument.TYPE);
+        //noinspection rawtypes,unchecked
+        ArgumentTypeRegistry.registerArgumentType(JobsPlus.API.getId("enum"), EnumArgument.class, new EnumArgument.Info());
     }
 }

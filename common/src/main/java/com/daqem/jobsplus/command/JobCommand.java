@@ -12,12 +12,11 @@ import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.CommandPermissionLevels;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -28,7 +27,7 @@ public class JobCommand {
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands
                 .literal("job")
-                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("debug")
                         .then(Commands.argument("target_player", EntityArgument.player())
                                 .executes(context -> debug(context.getSource(), EntityArgument.getPlayer(context, "target_player")))
@@ -39,12 +38,12 @@ public class JobCommand {
                         .then(Commands.literal("level")
                                 .then(Commands.argument("target_player", EntityArgument.player())
                                         .then(Commands.argument("job", JobArgument.job())
-                                                .then(Commands.argument("level", IntegerArgument.integer(0, Integer.MAX_VALUE))
+                                                .then(Commands.argument("level", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
                                                         .executes(context -> setLevel(
                                                                 context.getSource(),
                                                                 EntityArgument.getPlayer(context, "target_player"),
                                                                 JobArgument.getJob(context, "job"),
-                                                                IntegerArgument.getInteger(context, "level"))
+                                                                IntegerArgumentType.getInteger(context, "level"))
                                                         )
                                                 )
                                         )
@@ -53,12 +52,12 @@ public class JobCommand {
                         .then(Commands.literal("experience")
                                 .then(Commands.argument("target_player", EntityArgument.player())
                                         .then(Commands.argument("job", JobArgument.job())
-                                                .then(Commands.argument("experience", DoubleArgument.doubleArg(0, Integer.MAX_VALUE))
+                                                .then(Commands.argument("experience", DoubleArgumentType.doubleArg(0, Integer.MAX_VALUE))
                                                         .executes(context -> setExperience(
                                                                 context.getSource(),
                                                                 EntityArgument.getPlayer(context, "target_player"),
                                                                 JobArgument.getJob(context, "job"),
-                                                                DoubleArgument.getDouble(context, "experience"))
+                                                                DoubleArgumentType.getDouble(context, "experience"))
                                                         )
                                                 )
                                         )
@@ -66,11 +65,11 @@ public class JobCommand {
                         )
                         .then(Commands.literal("coins")
                                 .then(Commands.argument("target_player", EntityArgument.player())
-                                        .then(Commands.argument("coins", DoubleArgument.doubleArg(0, Integer.MAX_VALUE))
+                                        .then(Commands.argument("coins", DoubleArgumentType.doubleArg(0, Integer.MAX_VALUE))
                                                 .executes(context -> setCoins(
                                                         context.getSource(),
                                                         EntityArgument.getPlayer(context, "target_player"),
-                                                        DoubleArgument.getDouble(context, "coins"))
+                                                        DoubleArgumentType.getDouble(context, "coins"))
                                                 )
                                         )
                                 )

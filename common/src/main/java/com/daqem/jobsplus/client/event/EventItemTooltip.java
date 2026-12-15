@@ -29,7 +29,7 @@ import java.util.List;
 public class EventItemTooltip {
 
     public static void registerEvent() {
-        Knot.Events.Client.TOOLTIP_GATHER_COMPONENTS.register((stack, _, _, lines) -> {
+        Knot.Events.Client.TOOLTIP_GATHER_COMPONENTS.register((stack, context, flag, lines) -> {
             if (!JobsPlusClientConfig.showJobRestrictionTooltip.get()) {
                 return;
             }
@@ -38,7 +38,7 @@ public class EventItemTooltip {
             }
 
             Minecraft minecraft = Minecraft.getInstance();
-            Screen screen = minecraft.gui.screen();
+            Screen screen = minecraft.screen;
 
             if (screen instanceof JobsScreen || screen instanceof PowerupsScreen) {
                 return;

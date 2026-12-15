@@ -1,10 +1,10 @@
 package com.daqem.jobsplus.integration.arc.condition.conditions.job;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public interface IJobCondition {
 
-    Identifier getJobLocation();
+    ResourceLocation getJobLocation();
 
     int getRequiredLevel();
 }

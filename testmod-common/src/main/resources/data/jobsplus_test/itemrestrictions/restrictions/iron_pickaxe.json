@@ -1,6 +1,6 @@
 {
   "icon": {
-    "id": "minecraft:copper_pickaxe"
+    "id": "minecraft:iron_pickaxe"
   },
   "types": [
     "craft",
@@ -15,7 +15,7 @@
       "type": "arc:item",
       "check_components": false,
       "item": {
-        "id": "minecraft:copper_pickaxe"
+        "id": "minecraft:iron_pickaxe"
       }
     },
     {

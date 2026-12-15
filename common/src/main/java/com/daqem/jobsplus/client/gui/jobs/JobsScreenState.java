@@ -11,7 +11,6 @@ import com.daqem.jobsplus.player.LeaderboardPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.daqem.knot.Knot;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,7 +50,7 @@ public class JobsScreenState {
                                     JobsPlus.API.getId("add_jobs"),
                                     9999,
                                     "#555555",
-                                    ItemStackTemplate.fromNonEmptyStack(Items.BARRIER.getDefaultInstance())
+                                    Items.BARRIER.getDefaultInstance()
                             )
                     )
             );

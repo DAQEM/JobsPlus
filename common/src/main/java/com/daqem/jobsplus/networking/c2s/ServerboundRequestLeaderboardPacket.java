@@ -9,18 +9,18 @@ import com.daqem.knot.networking.ServerboundContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public record ServerboundRequestLeaderboardPacket(Identifier jobLocation) implements CustomPacketPayload {
+public record ServerboundRequestLeaderboardPacket(ResourceLocation jobLocation) implements CustomPacketPayload {
 
     public static final Type<@NotNull ServerboundRequestLeaderboardPacket> TYPE = new Type<>(JobsPlus.API.getId("serverbound_request_leaderboard_packet"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundRequestLeaderboardPacket> STREAM_CODEC = StreamCodec.composite(
-            Identifier.STREAM_CODEC,
+            ResourceLocation.STREAM_CODEC,
             ServerboundRequestLeaderboardPacket::jobLocation,
             ServerboundRequestLeaderboardPacket::new
     );

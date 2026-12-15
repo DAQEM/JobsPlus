@@ -2,56 +2,42 @@ package com.daqem.jobsplus.client.toast;
 
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class PowerupUnlockedToast implements Toast {
-    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/recipe");
+    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/recipe");
     private static final long DISPLAY_TIME = 5000L;
     private final List<PowerupInstance> powerups = new ArrayList<>();
     private long lastChanged;
     private boolean changed;
-    private Visibility wantedVisibility = Visibility.HIDE;
-    private int displayedPowerupIndex;
 
     @Override
-    public @NotNull Visibility getWantedVisibility() {
-        return this.wantedVisibility;
-    }
-
-    @Override
-    public void update(@NotNull ToastManager toastManager, long l) {
+    public @NotNull Visibility render(@NotNull GuiGraphics guiGraphics, @NotNull ToastComponent toastComponent, long timeSinceLastVisible) {
         if (this.changed) {
-            this.lastChanged = l;
+            this.lastChanged = timeSinceLastVisible;
             this.changed = false;
         }
 
         if (this.powerups.isEmpty()) {
-            this.wantedVisibility = Visibility.HIDE;
-        } else {
-            this.wantedVisibility = (double)(l - this.lastChanged) >= DISPLAY_TIME * toastManager.getNotificationDisplayTimeMultiplier() ? Visibility.HIDE : Visibility.SHOW;
+            return Visibility.HIDE;
         }
 
-        this.displayedPowerupIndex = (int)(
-                l / Math.max(1.0, DISPLAY_TIME * toastManager.getNotificationDisplayTimeMultiplier() / this.powerups.size()) % this.powerups.size()
-        );
-    }
+        double displayTime = DISPLAY_TIME * toastComponent.getNotificationDisplayTimeMultiplier();
+        PowerupInstance entry = this.powerups.get((int) (timeSinceLastVisible / Math.max(1.0, displayTime / this.powerups.size()) % this.powerups.size()));
+        GuiSprites.blit(guiGraphics, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.drawString(toastComponent.getMinecraft().font, entry.getName(), 30, 7, -11534256, false);
+        guiGraphics.drawString(toastComponent.getMinecraft().font, JobsPlus.API.translatable("job.powerup_unlocked.toast"), 30, 18, -16777216, false);
+        guiGraphics.renderFakeItem(entry.getIcon(), 8, 8);
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, @NotNull Font font, long l) {
-        PowerupInstance entry = this.powerups.get(this.displayedPowerupIndex);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
-        guiGraphics.text(font, entry.getName(), 30, 7, -11534256, false);
-        guiGraphics.text(font, JobsPlus.API.translatable("job.powerup_unlocked.toast"), 30, 18, -16777216, false);
-        guiGraphics.fakeItem(entry.getIcon(), 8, 8);
+        return timeSinceLastVisible - this.lastChanged >= displayTime ? Visibility.HIDE : Visibility.SHOW;
     }
 
     private void addItem(PowerupInstance powerup) {
@@ -59,11 +45,11 @@ public class PowerupUnlockedToast implements Toast {
         this.changed = true;
     }
 
-    public static void addOrUpdate(ToastManager toastManager, PowerupInstance powerup) {
-        PowerupUnlockedToast powerupUnlockedToast = toastManager.getToast(PowerupUnlockedToast.class, NO_TOKEN);
+    public static void addOrUpdate(ToastComponent toastComponent, PowerupInstance powerup) {
+        PowerupUnlockedToast powerupUnlockedToast = toastComponent.getToast(PowerupUnlockedToast.class, NO_TOKEN);
         if (powerupUnlockedToast == null) {
             powerupUnlockedToast = new PowerupUnlockedToast();
-            toastManager.addToast(powerupUnlockedToast);
+            toastComponent.addToast(powerupUnlockedToast);
         }
         powerupUnlockedToast.addItem(powerup);
     }

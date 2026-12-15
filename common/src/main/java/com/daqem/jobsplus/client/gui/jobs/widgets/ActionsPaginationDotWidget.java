@@ -1,11 +1,12 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets;
 
+import org.jetbrains.annotations.NotNull;
 import com.daqem.arc.api.action.IAction;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 
 public class ActionsPaginationDotWidget extends CustomButtonWidget {
@@ -25,9 +26,9 @@ public class ActionsPaginationDotWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(
-                GuiPipeline.TEXTURED,
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        GuiSprites.blit(
+                guiGraphics,
                 SPRITES.get(true, this.state.getActiveAction() == this.action),
                 this.getX(),
                 this.getY(),

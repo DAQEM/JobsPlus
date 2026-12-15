@@ -18,15 +18,15 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 public class JobExpMultiplierReward extends AbstractReward {
 
-    private final Identifier jobLocation;
+    private final ResourceLocation jobLocation;
     private final double multiplier;
 
-    public JobExpMultiplierReward(double chance, int priority, Identifier jobLocation, double multiplier) {
+    public JobExpMultiplierReward(double chance, int priority, ResourceLocation jobLocation, double multiplier) {
         super(chance, priority);
         this.jobLocation = jobLocation;
         this.multiplier = multiplier;
@@ -90,14 +90,14 @@ public class JobExpMultiplierReward extends AbstractReward {
             return new JobExpMultiplierReward(
                     chance,
                     priority,
-                    friendlyByteBuf.readIdentifier(),
+                    friendlyByteBuf.readResourceLocation(),
                     friendlyByteBuf.readDouble());
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, JobExpMultiplierReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeIdentifier(type.jobLocation);
+            friendlyByteBuf.writeResourceLocation(type.jobLocation);
             friendlyByteBuf.writeDouble(type.multiplier);
         }
     }

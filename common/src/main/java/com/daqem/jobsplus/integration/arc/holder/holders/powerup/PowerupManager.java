@@ -25,7 +25,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -46,19 +46,19 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
 
     @Override
     protected @NotNull List<IActionHolder> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Map<Identifier, Resource> resourceMap = resourceManager.listResources("jobsplus/powerups", (resourceLocation) ->
+        Map<ResourceLocation, Resource> resourceMap = resourceManager.listResources("jobsplus/powerups", (resourceLocation) ->
                         resourceLocation.getPath().endsWith(".json")).entrySet().stream()
                 .collect(Collectors.toMap(entry ->
-                                Identifier.fromNamespaceAndPath(
+                                ResourceLocation.fromNamespaceAndPath(
                                         entry.getKey().getNamespace(),
                                         entry.getKey().getPath()
                                                 .substring(0, entry.getKey().getPath().length() - ".json".length())
                                                 .substring("jobsplus/powerups/".length())),
                         Map.Entry::getValue));
 
-        Map<Identifier, JsonObject> map = new HashMap<>();
-        for (Map.Entry<Identifier, Resource> entry : resourceMap.entrySet()) {
-            Identifier location = entry.getKey();
+        Map<ResourceLocation, JsonObject> map = new HashMap<>();
+        for (Map.Entry<ResourceLocation, Resource> entry : resourceMap.entrySet()) {
+            ResourceLocation location = entry.getKey();
             try (BufferedReader reader = entry.getValue().openAsReader()) {
                 JsonObject jsonElement = GsonHelper.parse(reader);
                 map.put(location, jsonElement);
@@ -91,7 +91,7 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
                                     namespace = Arc.MOD_ID;
                                     resourcePath = relativePath;
                                 }
-                                Identifier location = Identifier.fromNamespaceAndPath(namespace, resourcePath);
+                                ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, resourcePath);
                                 map.put(location, jsonElement);
                             } catch (Exception e) {
                                 JobsPlus.API.LOGGER.error("Parsing error loading powerup from config {}", path, e);
@@ -104,8 +104,8 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
         List<IActionHolder> powerups = new ArrayList<>();
         List<String> excludedPowerups = JobsPlusConfig.excludedPowerups.get();
 
-        for (Map.Entry<Identifier, JsonObject> entry : map.entrySet()) {
-            Identifier location = entry.getKey();
+        for (Map.Entry<ResourceLocation, JsonObject> entry : map.entrySet()) {
+            ResourceLocation location = entry.getKey();
             if (excludedPowerups.contains(location.toString())) {
                 continue;
             }
@@ -136,13 +136,13 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
         return instance != null ? instance : new PowerupManager();
     }
 
-    public ImmutableMap<Identifier, PowerupInstance> getRootPowerups() {
+    public ImmutableMap<ResourceLocation, PowerupInstance> getRootPowerups() {
         return getAllPowerups().entrySet().stream()
                 .filter(entry -> entry.getValue().getParentLocation() == null)
                 .collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    public Map<Identifier, PowerupInstance> getAllPowerups() {
+    public Map<ResourceLocation, PowerupInstance> getAllPowerups() {
         return ActionHolderManager.getInstance().getActionHolders().stream()
                 .filter(actionHolder -> actionHolder instanceof PowerupInstance)
                 .map(actionHolder -> (PowerupInstance) actionHolder)

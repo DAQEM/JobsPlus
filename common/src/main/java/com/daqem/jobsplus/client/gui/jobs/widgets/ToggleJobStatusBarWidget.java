@@ -1,17 +1,17 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets;
 
+import org.jetbrains.annotations.NotNull;
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.client.gui.GuiTooltips;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.jobsplus.config.JobsPlusClientConfig;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.ARGB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,27 +42,25 @@ public class ToggleJobStatusBarWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         List<String> jobs = JobsPlusClientConfig.jobStatusBarJobs.get();
         JobInstance jobInstance = state.getSelectedJob().getJobInstance();
         String jobLocation = jobInstance.getIdentifier().toString();
         boolean active = jobs.contains(jobLocation);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(true, active || this.isHovered()), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
-        guiGraphics.horizontalLine(this.getX() + 2, this.getX() + 4, this.getY() + 3, 0xFF000000 | jobInstance.getColorDecimal());
+        GuiSprites.blit(guiGraphics, SPRITES.get(true, active || this.isHovered()), this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.alpha);
+        guiGraphics.hLine(this.getX() + 2, this.getX() + 4, this.getY() + 3, 0xFF000000 | jobInstance.getColorDecimal());
 
         if (this.isHovered()) {
             if (active) {
-                guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font,  List.of(
+                GuiTooltips.setForNextRenderPass(List.of(
                         JobsPlus.API.translatable("gui.jobs.job_status_bar.toggle.enabled").setStyle(Style.EMPTY.withBold(true).withColor(jobInstance.getColorDecimal())),
                         JobsPlus.API.translatable("gui.jobs.job_status_bar.toggle.command")
-                ), mouseX, mouseY);
+                ));
             } else {
-                guiGraphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font,  List.of(
+                GuiTooltips.setForNextRenderPass(List.of(
                         JobsPlus.API.translatable("gui.jobs.job_status_bar.toggle.disabled").setStyle(Style.EMPTY.withBold(true).withColor(jobInstance.getColorDecimal())),
                         JobsPlus.API.translatable("gui.jobs.job_status_bar.toggle.command")
-                ), mouseX, mouseY);
+                ));
             }
         }
     }

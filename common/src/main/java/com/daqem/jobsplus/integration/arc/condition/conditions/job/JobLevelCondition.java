@@ -16,17 +16,17 @@ import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 public class JobLevelCondition extends AbstractCondition implements IJobCondition {
 
     private static final String EMPTY_JOB_LOCATION = "jobsplus:empty";
 
-    private final Identifier jobLocation;
+    private final ResourceLocation jobLocation;
     private final INumberProvider level;
 
-    public JobLevelCondition(boolean inverted, Identifier jobLocation, INumberProvider level) {
+    public JobLevelCondition(boolean inverted, ResourceLocation jobLocation, INumberProvider level) {
         super(inverted);
         this.jobLocation = jobLocation;
         this.level = level;
@@ -35,7 +35,7 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
     @Override
     public boolean isMet(ActionData actionData) {
         JobInstance jobInstance;
-        if (!jobLocation.equals(Identifier.parse(EMPTY_JOB_LOCATION))) {
+        if (!jobLocation.equals(ResourceLocation.parse(EMPTY_JOB_LOCATION))) {
             jobInstance = JobInstance.of(jobLocation);
         } else if (actionData.getSourceActionHolder() instanceof JobInstance jobInstance2) {
             jobInstance = jobInstance2;
@@ -65,7 +65,7 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
     }
 
     @Override
-    public Identifier getJobLocation() {
+    public ResourceLocation getJobLocation() {
         return jobLocation;
     }
 
@@ -80,23 +80,23 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
 
     public static class Serializer implements IConditionSerializer<JobLevelCondition> {
         @Override
-        public JobLevelCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public JobLevelCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new JobLevelCondition(
                     inverted,
-                    Identifier.parse(GsonHelper.getAsString(jsonObject, "job", EMPTY_JOB_LOCATION)),
+                    ResourceLocation.parse(GsonHelper.getAsString(jsonObject, "job", EMPTY_JOB_LOCATION)),
                     getNumberProvider(jsonObject, "level", new ConstantNumberProvider(0.0))
             );
         }
 
         @Override
-        public JobLevelCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf buf, boolean inverted) {
-            return new JobLevelCondition(inverted, buf.readIdentifier(), INumberProviderSerializer.fromNetworkStatic(buf));
+        public JobLevelCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+            return new JobLevelCondition(inverted, buf.readResourceLocation(), INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf buf, JobLevelCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
-            buf.writeIdentifier(type.jobLocation);
+            buf.writeResourceLocation(type.jobLocation);
             INumberProviderSerializer.toNetwork(type.level, buf);
         }
     }

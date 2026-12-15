@@ -11,3 +11,24 @@ description = '''
 This is a test mod for JobsPlus.
 '''
 license = "Apache-2.0"
+
+[[dependencies.jobsplus_test]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jobsplus_test]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jobsplus_test]]
+modId = "jobsplus"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

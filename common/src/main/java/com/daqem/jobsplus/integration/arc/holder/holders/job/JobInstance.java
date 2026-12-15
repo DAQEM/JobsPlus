@@ -14,11 +14,10 @@ import com.daqem.jobsplus.integration.arc.holder.type.JobsPlusActionHolderType;
 import com.google.gson.*;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
@@ -31,15 +30,13 @@ public class JobInstance extends AbstractActionHolder {
 
     private final double price;
     private final String color;
-    private final ItemStackTemplate iconTemplate;
-    private ItemStack cachedIcon;
+    private final ItemStack icon;
 
-    public JobInstance(Identifier location, double price, String color, ItemStackTemplate iconTemplate) {
+    public JobInstance(ResourceLocation location, double price, String color, ItemStack icon) {
         super(location);
         this.price = price;
         this.color = color;
-        this.iconTemplate = iconTemplate;
-        this.cachedIcon = null;
+        this.icon = icon;
     }
 
     public double getPrice() {
@@ -66,15 +63,7 @@ public class JobInstance extends AbstractActionHolder {
     }
 
     public ItemStack getIconItem() {
-        if (cachedIcon != null) {
-            return cachedIcon;
-        }
-        cachedIcon = iconTemplate.create();
-        return cachedIcon;
-    }
-
-    public ItemStackTemplate getIconTemplate() {
-        return iconTemplate;
+        return icon;
     }
 
     /**
@@ -87,7 +76,7 @@ public class JobInstance extends AbstractActionHolder {
                 .collect(Collectors.toMap(
                         itemRestriction -> new ItemRestriction(
                                 itemRestriction.getIdentifier(),
-                                ItemStackTemplate.fromNonEmptyStack(itemRestriction.getIcon()),
+                                itemRestriction.getIcon().isEmpty() ? null : itemRestriction.getIcon(),
                                 new ArrayList<>(itemRestriction.getRestrictionTypes()),
                                 new ArrayList<>(itemRestriction.getConditions()),
                                 itemRestriction.isClientSide()
@@ -106,7 +95,7 @@ public class JobInstance extends AbstractActionHolder {
     }
 
     @Nullable
-    public static JobInstance of(Identifier location) {
+    public static JobInstance of(ResourceLocation location) {
         return JobManager.getInstance().getJobs().get(location);
     }
 
@@ -130,28 +119,28 @@ public class JobInstance extends AbstractActionHolder {
         }
 
         @Override
-        public JobInstance fromJson(JsonObject jsonObject, Identifier resourceLocation) {
+        public JobInstance fromJson(JsonObject jsonObject, ResourceLocation resourceLocation) {
             return new JobInstance(
                     resourceLocation,
                     GsonHelper.getAsDouble(jsonObject, "price"),
                     GsonHelper.getAsString(jsonObject, "color"),
-                    getItemStackTemplate(jsonObject, "icon"));
+                    getItemStack(jsonObject, "icon"));
         }
 
-        public JobInstance fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, Identifier resourceLocation) {
+        public JobInstance fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
             return new JobInstance(
-                    friendlyByteBuf.readIdentifier(),
+                    friendlyByteBuf.readResourceLocation(),
                     friendlyByteBuf.readDouble(),
                     friendlyByteBuf.readUtf(),
-                    ItemStackTemplate.STREAM_CODEC.decode(friendlyByteBuf)
+                    ItemStack.STREAM_CODEC.decode(friendlyByteBuf)
             );
         }
 
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, JobInstance jobInstance) {
-            friendlyByteBuf.writeIdentifier(jobInstance.location);
+            friendlyByteBuf.writeResourceLocation(jobInstance.location);
             friendlyByteBuf.writeDouble(jobInstance.price);
             friendlyByteBuf.writeUtf(jobInstance.color);
-            ItemStackTemplate.STREAM_CODEC.encode(friendlyByteBuf, jobInstance.iconTemplate);
+            ItemStack.STREAM_CODEC.encode(friendlyByteBuf, jobInstance.icon);
             IActionHolderSerializer.super.toNetwork(friendlyByteBuf, jobInstance);
         }
     }

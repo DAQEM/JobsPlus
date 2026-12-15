@@ -4,9 +4,8 @@ import com.daqem.arc.api.action.IAction;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
-import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,6 +27,6 @@ public class ActionsPaginationArrowRightWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractDefaultLabel(@NotNull ActiveTextCollector activeTextCollector) {
+    public void renderString(@NotNull GuiGraphics guiGraphics, @NotNull Font font, int color) {
     }
 }

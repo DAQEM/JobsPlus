@@ -25,7 +25,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,11 +51,11 @@ public class Job {
         this(player, jobInstance, level, experience, new ArrayList<>());
     }
 
-    public Job(JobsPlayer player, Identifier jobInstanceLocation, int level, double experience, @NotNull List<Powerup> powerups) {
+    public Job(JobsPlayer player, ResourceLocation jobInstanceLocation, int level, double experience, @NotNull List<Powerup> powerups) {
         this(player, JobManager.getInstance().getJobs().get(jobInstanceLocation), level, experience, powerups);
     }
 
-    public Job(Identifier jobInstanceLocation, int level, double experience, @NotNull List<Powerup> powerups) {
+    public Job(ResourceLocation jobInstanceLocation, int level, double experience, @NotNull List<Powerup> powerups) {
         this(null, JobManager.getInstance().getJobs().get(jobInstanceLocation), level, experience, powerups);
     }
 
@@ -249,14 +249,14 @@ public class Job {
     public static class Serializer {
 
         public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Identifier.CODEC.fieldOf("job_instance").forGetter(job -> job.getJobInstance().getIdentifier()),
+                ResourceLocation.CODEC.fieldOf("job_instance").forGetter(job -> job.getJobInstance().getIdentifier()),
                 Codec.INT.fieldOf("level").forGetter(Job::getLevel),
                 Codec.DOUBLE.fieldOf("experience").forGetter(Job::getExperience),
                 Codec.list(Powerup.CODEC).fieldOf("powerups").forGetter(job -> job.getPowerupManager().getAllPowerups())
         ).apply(instance, (jobInstanceLocation, level, experience, powerups) -> new Job(null, jobInstanceLocation, level, experience, new ArrayList<>(powerups))));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Job> STREAM_CODEC = StreamCodec.composite(
-                Identifier.STREAM_CODEC,
+                ResourceLocation.STREAM_CODEC,
                 job -> job.getJobInstance().getIdentifier(),
                 ByteBufCodecs.INT,
                 Job::getLevel,

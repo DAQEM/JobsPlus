@@ -13,13 +13,13 @@ import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class HasPowerupActivatedCondition extends AbstractCondition  {
 
-    private final Identifier powerupLocation;
+    private final ResourceLocation powerupLocation;
 
-    public HasPowerupActivatedCondition(boolean inverted, Identifier powerupLocation) {
+    public HasPowerupActivatedCondition(boolean inverted, ResourceLocation powerupLocation) {
         super(inverted);
         this.powerupLocation = powerupLocation;
     }
@@ -48,23 +48,23 @@ public class HasPowerupActivatedCondition extends AbstractCondition  {
     public static class Serializer implements IConditionSerializer<HasPowerupActivatedCondition> {
 
         @Override
-        public HasPowerupActivatedCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public HasPowerupActivatedCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new HasPowerupActivatedCondition(
                     inverted,
                     getIdentifier(jsonObject, "powerup"));
         }
 
         @Override
-        public HasPowerupActivatedCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public HasPowerupActivatedCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new HasPowerupActivatedCondition(
                     inverted,
-                    friendlyByteBuf.readIdentifier());
+                    friendlyByteBuf.readResourceLocation());
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, HasPowerupActivatedCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeIdentifier(type.powerupLocation);
+            friendlyByteBuf.writeResourceLocation(type.powerupLocation);
         }
     }
 }

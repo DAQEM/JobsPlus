@@ -71,7 +71,7 @@ public class ConditionsComponent extends EmptyComponent {
                                     allowedBlocks.addAll(getOreBlocks());
                                 } else {
                                     BlockHardnessCondition bhc = (BlockHardnessCondition) c;
-                                    level.registryAccess().lookupOrThrow(Registries.BLOCK).forEach(block -> {
+                                    level.registryAccess().registryOrThrow(Registries.BLOCK).forEach(block -> {
 
                                         ActionData actionData = new ActionDataBuilder((ArcPlayer) Minecraft.getInstance().player, IActionType.BREAK_BLOCK)
                                                 .withData(IActionDataType.BLOCK_STATE, block.defaultBlockState())
@@ -184,7 +184,7 @@ public class ConditionsComponent extends EmptyComponent {
         if (ORE_BLOCKS == null) {
             ClientLevel level = Minecraft.getInstance().level;
             if (level == null) return List.of();
-            List<Block> oreBlocks = level.registryAccess().lookupOrThrow(Registries.BLOCK).stream()
+            List<Block> oreBlocks = level.registryAccess().registryOrThrow(Registries.BLOCK).stream()
                     .filter(block -> new IsOreCondition(false).isMet(
                             new ActionDataBuilder((ArcPlayer) Minecraft.getInstance().player, IActionType.BREAK_BLOCK)
                                     .withData(IActionDataType.BLOCK_STATE, block.defaultBlockState())

@@ -14,49 +14,49 @@ description = "${mod_description}"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
-mandatory = true
-versionRange = "[${neoforge_version},)"
+type = "required"
+versionRange = "[21.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "minecraft"
-mandatory = true
-versionRange = "[${minecraft_version},)"
+type = "required"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "knot"
-mandatory = true
+type = "required"
 versionRange = "[${knot_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "yamlconfig"
-mandatory = true
+type = "required"
 versionRange = "[${yamlconfig_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "arc"
-mandatory = true
+type = "required"
 versionRange = "[${arc_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "itemrestrictions"
-mandatory = true
+type = "required"
 versionRange = "[${itemrestrictions_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "uilib"
-mandatory = true
+type = "required"
 versionRange = "[${uilib_version},)"
 ordering = "NONE"
 side = "CLIENT"

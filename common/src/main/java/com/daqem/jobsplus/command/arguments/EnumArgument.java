@@ -2,6 +2,7 @@ package com.daqem.jobsplus.command.arguments;
 
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,10 +10,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.serialization.Codec;
-import net.minecraft.commands.arguments.SerializableArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.network.FriendlyByteBuf;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -20,18 +22,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class EnumArgument<T extends Enum<T>> implements SerializableArgument.ContextFree<T> {
+public class EnumArgument<T extends Enum<T>> implements ArgumentType<T> {
 
-    public static final SerializableArgument.Type<EnumArgument<?>> TYPE = new SerializableArgument.Type<>(
-            Codec.STRING.<EnumArgument<?>>xmap(EnumArgument::byClassName, EnumArgument::className).fieldOf("enum"),
-            ByteBufCodecs.STRING_UTF8.<EnumArgument<?>>map(EnumArgument::byClassName, EnumArgument::className)
-    );
     private static final Dynamic2CommandExceptionType INVALID_ENUM = new Dynamic2CommandExceptionType(
             (found, constants) -> JobsPlus.API.translatable("command.arguments.enum.invalid", constants, found));
     private final Class<T> enumClass;
 
     public static <R extends Enum<R>> ArgumentType<R> enumArgument(Class<R> enumClass) {
-        return new EnumArgument<>(enumClass).toBrigadier();
+        return new EnumArgument<>(enumClass);
     }
 
     private EnumArgument(final Class<T> enumClass) {
@@ -49,8 +47,8 @@ public class EnumArgument<T extends Enum<T>> implements SerializableArgument.Con
     }
 
     @Override
-    public CompletableFuture<Suggestions> listSuggestions(final CommandContext<? extends SuggestionContext> context, final SuggestionsBuilder builder) {
-        return SuggestionContext.suggest(Stream.of(enumClass.getEnumConstants()).map(Enum::name), builder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(Stream.of(enumClass.getEnumConstants()).map(Enum::name), builder);
     }
 
     @Override
@@ -58,26 +56,55 @@ public class EnumArgument<T extends Enum<T>> implements SerializableArgument.Con
         return Stream.of(enumClass.getEnumConstants()).map(Enum::name).collect(Collectors.toList());
     }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    public SerializableArgument.Type<EnumArgument<T>> type() {
-        return (SerializableArgument.Type<EnumArgument<T>>) (SerializableArgument.Type<?>) TYPE;
-    }
-
-    private String className() {
-        return enumClass.getName();
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static EnumArgument<?> byClassName(String name) {
-        try {
-            Class<?> clazz = Class.forName(name);
-            if (clazz.isEnum()) {
-                return new EnumArgument(clazz);
-            }
-        } catch (ClassNotFoundException ignored) {
+    public static class Info<T extends Enum<T>> implements ArgumentTypeInfo<EnumArgument<T>, Info<T>.Template> {
+        @Override
+        public void serializeToNetwork(Template template, FriendlyByteBuf buffer) {
+            buffer.writeUtf(template.enumClass.getName());
         }
-        // Fallback to a safe default enum to prevent a crash on unknown enum classes.
-        return new EnumArgument<>(PowerupState.class);
+
+        @SuppressWarnings("unchecked")
+        @Override
+        public @NotNull Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            try {
+                String name = buffer.readUtf();
+                Class<?> clazz = Class.forName(name);
+                if (clazz.isEnum()) {
+                    return new Template((Class<T>) clazz);
+                }
+            } catch (ClassNotFoundException | ClassCastException e) {
+                // Fallback to a safe default enum to prevent NPE crash.
+                // Here we default to PowerupState as a fallback context.
+                return new Template((Class<T>) PowerupState.class);
+            }
+            return new Template((Class<T>) PowerupState.class);
+        }
+
+        @Override
+        public void serializeToJson(Template template, JsonObject json) {
+            json.addProperty("enum", template.enumClass.getName());
+        }
+
+        @Override
+        public @NotNull Template unpack(EnumArgument<T> argument) {
+            return new Template(argument.enumClass);
+        }
+
+        public class Template implements ArgumentTypeInfo.Template<EnumArgument<T>> {
+            final Class<T> enumClass;
+
+            Template(Class<T> enumClass) {
+                this.enumClass = enumClass;
+            }
+
+            @Override
+            public @NotNull EnumArgument<T> instantiate(@NotNull CommandBuildContext context) {
+                return new EnumArgument<>(this.enumClass);
+            }
+
+            @Override
+            public @NotNull ArgumentTypeInfo<EnumArgument<T>, ?> type() {
+                return Info.this;
+            }
+        }
     }
 }

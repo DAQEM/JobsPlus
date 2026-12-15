@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets.leaderboard;
 
+import org.jetbrains.annotations.NotNull;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.jobsplus.client.gui.jobs.components.leaderboard.LeaderboardItemComponent;
@@ -7,7 +8,7 @@ import com.daqem.jobsplus.client.gui.jobs.widgets.AbstractScrollWidget;
 import com.daqem.jobsplus.player.LeaderboardPlayer;
 import com.daqem.uilib.api.component.IComponent;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.List;
 
@@ -48,10 +49,10 @@ public class LeaderboardScrollWidget extends AbstractScrollWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (cachedPlayers != state.getLeaderboardPlayers()) {
             rebuildComponents();
         }
-        super.extractWidgetRenderState(guiGraphics);
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
     }
 }

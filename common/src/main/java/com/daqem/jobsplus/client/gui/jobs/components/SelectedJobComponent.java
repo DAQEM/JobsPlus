@@ -12,7 +12,7 @@ import com.daqem.uilib.gui.component.item.ItemComponent;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +49,7 @@ public class SelectedJobComponent extends EmptyComponent {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         Job selectedJob = this.state.getSelectedJob();
         JobInstance jobInstance = selectedJob.getJobInstance();
 
@@ -59,16 +59,16 @@ public class SelectedJobComponent extends EmptyComponent {
 
         int level = selectedJob.getLevel();
         if (level > 0) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(getTotalX() + 26, getTotalY() + Minecraft.getInstance().font.lineHeight);
-            guiGraphics.pose().scale(0.75f, 0.75f);
-            guiGraphics.text(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.level", level), 0, 0, 0xFF1E1410, false);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(getTotalX() + 26, getTotalY() + Minecraft.getInstance().font.lineHeight, 0);
+            guiGraphics.pose().scale(0.75f, 0.75f, 1.0f);
+            guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.level", level), 0, 0, 0xFF1E1410, false);
             if (level < JobsPlusConfig.maxLevel.get()) {
-                guiGraphics.text(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.experience", JobsPlus.formatExp(selectedJob.getExperience()), JobsPlus.formatExp(selectedJob.getExperienceForNextLevel())), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
+                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.experience", JobsPlus.formatExp(selectedJob.getExperience()), JobsPlus.formatExp(selectedJob.getExperienceForNextLevel())), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
             } else {
-                guiGraphics.text(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_level").withColor(jobInstance.getColorDecimal() | 0xFF000000), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
+                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_level").withColor(jobInstance.getColorDecimal() | 0xFF000000), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
             }
-            guiGraphics.pose().popMatrix();
+            guiGraphics.pose().popPose();
 
             this.removeWidget(this.startJobButtonWidget);
             if (!this.getWidgets().contains(this.toggleJobStatusBarWidget)) {
@@ -76,15 +76,15 @@ public class SelectedJobComponent extends EmptyComponent {
                 this.updateParentPosition(getParentX(), getParentY(), parentWidth, parentHeight);
             }
         } else {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(getTotalX() + 26, getTotalY() + Minecraft.getInstance().font.lineHeight);
-            guiGraphics.pose().scale(0.75f, 0.75f);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(getTotalX() + 26, getTotalY() + Minecraft.getInstance().font.lineHeight, 0);
+            guiGraphics.pose().scale(0.75f, 0.75f, 1.0f);
             if (canStartNewJob()) {
-                guiGraphics.text(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.price", JobsPlus.formatCoin(jobInstance.getPrice())), 0, 0, 0xFF1E1410, false);
+                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.price", JobsPlus.formatCoin(jobInstance.getPrice())), 0, 0, 0xFF1E1410, false);
             } else {
-                guiGraphics.text(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_jobs", JobsPlusConfig.maxJobs.get()), 0, 0, 0xFFFF5555, false);
+                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_jobs", JobsPlusConfig.maxJobs.get()), 0, 0, 0xFFFF5555, false);
             }
-            guiGraphics.pose().popMatrix();
+            guiGraphics.pose().popPose();
             if (jobInstance.getPrice() > this.state.getCoins() && !canStartFreeJob()) {
                 this.removeWidget(this.startJobButtonWidget);
             } else {

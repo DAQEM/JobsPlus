@@ -19,30 +19,32 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.OptionalDynamic;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 
 @Mixin(PrimaryLevelData.class)
 public class PrimaryLevelDataMixin implements JobsPlusLevelData {
 
     @Unique
-    private Map<UUID, Map<Identifier, LeaderboardPlayer>> jobsplus$playerJobEntries = new HashMap<>();
+    private Map<UUID, Map<ResourceLocation, LeaderboardPlayer>> jobsplus$playerJobEntries = new HashMap<>();
     @Unique
-    private final Map<Identifier, List<LeaderboardPlayer>> jobsplus$leaderboardCache = new HashMap<>();
+    private final Map<ResourceLocation, List<LeaderboardPlayer>> jobsplus$leaderboardCache = new HashMap<>();
     @Unique
-    private final Map<Identifier, Long> jobsplus$leaderboardCacheTime = new HashMap<>();
+    private final Map<ResourceLocation, Long> jobsplus$leaderboardCacheTime = new HashMap<>();
 
     @Override
-    public Map<UUID, Map<Identifier, LeaderboardPlayer>> jobsplus$getPlayerJobEntries() {
+    public Map<UUID, Map<ResourceLocation, LeaderboardPlayer>> jobsplus$getPlayerJobEntries() {
         return this.jobsplus$playerJobEntries;
     }
 
     @Override
-    public void jobsplus$setPlayerJobEntries(Map<UUID, Map<Identifier, LeaderboardPlayer>> entries) {
+    public void jobsplus$setPlayerJobEntries(Map<UUID, Map<ResourceLocation, LeaderboardPlayer>> entries) {
         this.jobsplus$playerJobEntries = entries;
     }
 
@@ -51,12 +53,12 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
         jobsplus$leaderboardCache.remove(job.getJobInstance().getIdentifier());
 
         if (job.getLevel() > 0) {
-            Map<Identifier, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
+            Map<ResourceLocation, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
             LeaderboardPlayer entry = playerEntries.computeIfAbsent(
                     job.getJobInstance().getIdentifier(),
                     k -> new LeaderboardPlayer(player.getUUID(), job.getJobInstance().getIdentifier()));
 
-            entry.setPlayerName(player.getGameProfile().name());
+            entry.setPlayerName(player.getGameProfile().getName());
             entry.setLevel(job.getLevel());
             entry.setExperience(job.getExperience());
         } else {
@@ -68,7 +70,7 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
     public void jobsplus$removePlayerEntry(Player player, Job job) {
         jobsplus$leaderboardCache.remove(job.getJobInstance().getIdentifier());
 
-        Map<Identifier, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.get(player.getUUID());
+        Map<ResourceLocation, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.get(player.getUUID());
         if (playerEntries != null) {
             playerEntries.remove(job.getJobInstance().getIdentifier());
             if (playerEntries.isEmpty()) {
@@ -78,7 +80,7 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
     }
 
     @Override
-    public List<LeaderboardPlayer> jobsplus$getSortedLeaderboard(Identifier jobLocation) {
+    public List<LeaderboardPlayer> jobsplus$getSortedLeaderboard(ResourceLocation jobLocation) {
         long now = System.currentTimeMillis();
         if (jobsplus$leaderboardCache.containsKey(jobLocation) && now - jobsplus$leaderboardCacheTime.getOrDefault(jobLocation, 0L) < 30000) {
             return jobsplus$leaderboardCache.get(jobLocation);
@@ -101,22 +103,22 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
 
     @Override
     public void jobsplus$validateAndSync(Player player, List<Job> currentJobs) {
-        Map<Identifier, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.get(player.getUUID());
+        Map<ResourceLocation, LeaderboardPlayer> playerEntries = this.jobsplus$playerJobEntries.get(player.getUUID());
 
         if (playerEntries != null) {
-            List<Identifier> jobsToRemove = new ArrayList<>();
+            List<ResourceLocation> jobsToRemove = new ArrayList<>();
 
-            Set<Identifier> currentJobIds = currentJobs.stream()
+            Set<ResourceLocation> currentJobIds = currentJobs.stream()
                     .map(j -> j.getJobInstance().getIdentifier())
                     .collect(Collectors.toSet());
 
-            for (Identifier jobLoc : playerEntries.keySet()) {
+            for (ResourceLocation jobLoc : playerEntries.keySet()) {
                 if (!currentJobIds.contains(jobLoc)) {
                     jobsToRemove.add(jobLoc);
                 }
             }
 
-            for (Identifier jobLoc : jobsToRemove) {
+            for (ResourceLocation jobLoc : jobsToRemove) {
                 playerEntries.remove(jobLoc);
                 jobsplus$leaderboardCache.remove(jobLoc);
             }
@@ -127,13 +129,13 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
         }
     }
 
-    @Inject(method = "<init>(Ljava/util/UUID;ZLnet/minecraft/world/level/storage/LevelData$RespawnData;JIZLjava/util/Set;Ljava/util/Set;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;Ljava/util/List;)V", at = @At("RETURN"))
+    @Inject(method = "<init>(Lnet/minecraft/nbt/CompoundTag;ZLnet/minecraft/core/BlockPos;FJJIIIZIZZZLnet/minecraft/world/level/border/WorldBorder$Settings;IILjava/util/UUID;Ljava/util/Set;Ljava/util/Set;Lnet/minecraft/world/level/timers/TimerQueue;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/dimension/end/EndDragonFight$Data;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/levelgen/WorldOptions;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;)V", at = @At("RETURN"))
     private void constructorInit(CallbackInfo ci) {
         this.jobsplus$playerJobEntries = new HashMap<>();
     }
 
-    @Inject(method = "parse(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/world/level/storage/PrimaryLevelData;", at = @At("RETURN"))
-    private static <T> void parse(Dynamic<T> input, LevelSettings settings, PrimaryLevelData.SpecialWorldProperty specialWorldProperty, Lifecycle worldGenSettingsLifecycle, CallbackInfoReturnable<PrimaryLevelData> cir) {
+    @Inject(method = "parse(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lnet/minecraft/world/level/levelgen/WorldOptions;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/world/level/storage/PrimaryLevelData;", at = @At("RETURN"))
+    private static <T> void parse(Dynamic<T> input, LevelSettings settings, PrimaryLevelData.SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle worldGenSettingsLifecycle, CallbackInfoReturnable<PrimaryLevelData> cir) {
         OptionalDynamic<T> optionalDynamic = input.get("JobsPlusLeaderboard");
 
         List<LeaderboardPlayer> players = optionalDynamic.get("players")
@@ -149,8 +151,8 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
         }
     }
 
-    @Inject(method = "setTagData(Lnet/minecraft/nbt/CompoundTag;Ljava/util/UUID;)V", at = @At("HEAD"))
-    private void setTagData(CompoundTag tag, @Nullable UUID singlePlayerUUID, CallbackInfo ci) {
+    @Inject(method = "setTagData(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"))
+    private void setTagData(RegistryAccess registry, CompoundTag tag, @Nullable CompoundTag playerTag, CallbackInfo ci) {
         CompoundTag leaderboardTag = new CompoundTag();
         ListTag playersTag = new ListTag();
         this.jobsplus$playerJobEntries.values().forEach(jobMap ->

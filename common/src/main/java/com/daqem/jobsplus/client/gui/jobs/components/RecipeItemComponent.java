@@ -3,11 +3,12 @@ package com.daqem.jobsplus.client.gui.jobs.components;
 import com.daqem.itemrestrictions.ItemRestrictions;
 import com.daqem.itemrestrictions.data.RestrictionType;
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.client.gui.GuiTooltips;
 import com.daqem.uilib.gui.component.item.ItemComponent;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -18,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class RecipeItemComponent extends SpriteComponent {
 
@@ -83,17 +83,10 @@ public class RecipeItemComponent extends SpriteComponent {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
         if (this.getRectangle().containsPoint(mouseX, mouseY)) {
-            guiGraphics.setTooltipForNextFrame(
-                    Minecraft.getInstance().font,
-                    this.tooltip,
-                    Optional.empty(),
-                    mouseX,
-                    mouseY
-            );
-
+            GuiTooltips.setForNextRenderPass(this.tooltip);
         }
     }
 }
