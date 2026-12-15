@@ -9,10 +9,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record ServerPlayerData(
         List<Job> jobs,
-        double coins
+        double coins,
+        boolean isExpEnabled,
+        boolean isCoinsEnabled
 ) {
     public static final Codec<ServerPlayerData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Job.Serializer.CODEC.listOf().fieldOf("jobs").forGetter(ServerPlayerData::jobs),
-            Codec.DOUBLE.fieldOf("coins").forGetter(ServerPlayerData::coins)
+            Codec.DOUBLE.fieldOf("coins").forGetter(ServerPlayerData::coins),
+            Codec.BOOL.optionalFieldOf("exp_enabled", true).forGetter(ServerPlayerData::isExpEnabled),
+            Codec.BOOL.optionalFieldOf("coins_enabled", true).forGetter(ServerPlayerData::isCoinsEnabled)
     ).apply(instance, ServerPlayerData::new));
 }

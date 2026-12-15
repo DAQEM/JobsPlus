@@ -220,7 +220,9 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
     public void addAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
         ServerPlayerData.CODEC.encodeStart(NbtOps.INSTANCE, new ServerPlayerData(
                         this.jobsplus$jobs,
-                        this.jobsplus$coins))
+                        this.jobsplus$coins,
+                        this.jobsplus$isExpEnabled,
+                        this.jobsplus$isCoinsEnabled))
                 .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to save Jobs+ data of player {}: {}", this.getStringUUID(), error))
                 .ifPresent(tag -> compound.put("JobsPlus", tag));
     }
@@ -235,6 +237,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
                     .peek(job -> job.setPlayer(this))
                     .collect(Collectors.toCollection(ArrayList::new));
             this.jobsplus$coins = serverPlayerData.coins();
+            this.jobsplus$isExpEnabled = serverPlayerData.isExpEnabled();
+            this.jobsplus$isCoinsEnabled = serverPlayerData.isCoinsEnabled();
 
             if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
                 arcServerPlayer.arc$addActionHolders(this.jobsplus$getActionHolders());
