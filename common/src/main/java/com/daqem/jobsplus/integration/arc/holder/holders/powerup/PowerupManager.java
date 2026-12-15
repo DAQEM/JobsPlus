@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.daqem.arc.Arc;
 import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.knot.api.platform.Platform;
 import org.jetbrains.annotations.NotNull;
@@ -88,7 +87,7 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
                                     namespace = relativePath.substring(0, firstSlashIndex);
                                     resourcePath = relativePath.substring(firstSlashIndex + 1);
                                 } else {
-                                    namespace = Arc.MOD_ID;
+                                    namespace = JobsPlus.MOD_ID;
                                     resourcePath = relativePath;
                                 }
                                 ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, resourcePath);

@@ -4,6 +4,20 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.2.0-PR2] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Changed
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR2`, YAMLConfig `9.1.0-PR3`, Arc `9.2.0-PR3`, and Item Restrictions `9.1.0-PR2`.
+
+### Fixed
+- Fixed the Smith not gaining experience for crafting turtle helmets and modded armor, and the armor unbreaking power-ups having no effect on them. They used Arc's `#c:armor` item tag, which only lists the other vanilla armor, and now use the common `#c:armors` tag of Fabric and NeoForge.
+- Fixed an error when running `/job set powerup` for a player that does not have the job. The command now says that the player does not have the job.
+- Fixed the power-ups screen showing the wrong price on servers with a `powerup_price_multiplier` other than `1`, as the multiplier was applied twice.
+- Fixed power-ups placed directly in `config/jobsplus/powerups` getting the `arc` namespace instead of `jobsplus`. Power-ups that refer to such a power-up as `arc:<name>` have to use `jobsplus:<name>` now.
+- Fixed `/jobsplus toggleexp` and `/jobsplus togglecoins` being reset when the player rejoins or the server restarts.
+
 ## [9.2.0-PR1] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

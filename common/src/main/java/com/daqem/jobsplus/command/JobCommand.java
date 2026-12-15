@@ -127,10 +127,14 @@ public class JobCommand {
         return 0;
     }
 
-    @SuppressWarnings("SameReturnValue")
     private static int setPowerup(CommandSourceStack source, ServerPlayer target, JobInstance jobInstance, PowerupInstance powerupInstance, PowerupState powerupState) {
         if (target instanceof JobsServerPlayer jobsServerPlayer) {
             Job job = jobsServerPlayer.jobsplus$getJob(jobInstance);
+            if (job == null) {
+                source.sendFailure(JobsPlus.API.translatable(
+                        "command.does_not_have_job", jobsServerPlayer.jobsplus$getPlayer().getDisplayName(), jobInstance.getName()));
+                return 0;
+            }
             job.getPowerupManager().forceAddPowerup(powerupInstance, powerupState);
             source.sendSuccess(() -> JobsPlus.API.translatable(
                     "command.set.powerup.success", powerupInstance.getName(), jobInstance.getName(), powerupState.toString()), false);

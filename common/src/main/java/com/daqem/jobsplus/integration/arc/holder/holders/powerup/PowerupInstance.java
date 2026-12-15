@@ -135,7 +135,8 @@ public class PowerupInstance extends AbstractActionHolder {
                 friendlyByteBuf.writeResourceLocation(powerupInstance.getParentLocation());
             }
             ItemStack.STREAM_CODEC.encode(friendlyByteBuf, powerupInstance.getIcon());
-            friendlyByteBuf.writeInt(powerupInstance.getPrice());
+            // The raw price, as the client applies the synced price multiplier itself in getPrice()
+            friendlyByteBuf.writeInt(powerupInstance.price);
             friendlyByteBuf.writeInt(powerupInstance.getRequiredLevel());
             friendlyByteBuf.writeEnum(powerupInstance.getPowerupType());
             IActionHolderSerializer.super.toNetwork(friendlyByteBuf, powerupInstance);
