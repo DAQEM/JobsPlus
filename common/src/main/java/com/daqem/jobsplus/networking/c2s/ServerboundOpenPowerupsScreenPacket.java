@@ -8,17 +8,17 @@ import com.daqem.knot.networking.ServerboundContext;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.stream.Stream;
 
-public record ServerboundOpenPowerupsScreenPacket(Identifier jobLocation) implements CustomPacketPayload {
+public record ServerboundOpenPowerupsScreenPacket(ResourceLocation jobLocation) implements CustomPacketPayload {
 
     public static final Type<@NotNull ServerboundOpenPowerupsScreenPacket> TYPE = new Type<>(JobsPlus.API.getId("serverbound_open_powerups_screen_packet"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundOpenPowerupsScreenPacket> STREAM_CODEC = StreamCodec.composite(
-            Identifier.STREAM_CODEC,
+            ResourceLocation.STREAM_CODEC,
             ServerboundOpenPowerupsScreenPacket::jobLocation,
             ServerboundOpenPowerupsScreenPacket::new
     );

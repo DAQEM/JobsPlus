@@ -8,36 +8,31 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.arguments.SerializableArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.resources.Identifier;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-public class JobArgument implements SerializableArgument.ContextFree<JobInstance> {
+public class JobArgument implements ArgumentType<JobInstance> {
 
     public static final JobArgument INSTANCE = new JobArgument();
-    public static final SerializableArgument.Type<JobArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final SingletonArgumentInfo<JobArgument> TYPE = SingletonArgumentInfo.contextFree(() -> INSTANCE);
 
     public static ArgumentType<JobInstance> job() {
-        return INSTANCE.toBrigadier();
+        return INSTANCE;
     }
 
     @Override
     public JobInstance parse(StringReader reader) throws CommandSyntaxException {
-        return JobManager.getInstance().getJobs().get(Identifier.read(reader));
+        return JobManager.getInstance().getJobs().get(ResourceLocation.read(reader));
     }
 
     @Override
-    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
-        Collection<Identifier> jobs = JobManager.getInstance().getJobs().keySet();
-        return SuggestionContext.suggestResource(jobs, builder);
-    }
-
-    @Override
-    public SerializableArgument.Type<JobArgument> type() {
-        return TYPE;
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        Collection<ResourceLocation> jobs = JobManager.getInstance().getJobs().keySet();
+        return SharedSuggestionProvider.suggestResource(jobs, builder);
     }
 
     public static JobInstance getJob(CommandContext<?> context, String name) {

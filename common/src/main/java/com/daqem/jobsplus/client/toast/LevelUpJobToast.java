@@ -2,56 +2,42 @@ package com.daqem.jobsplus.client.toast;
 
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class LevelUpJobToast implements Toast {
-    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/recipe");
+    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/recipe");
     private static final long DISPLAY_TIME = 5000L;
     private final List<Entry> jobInstances = new ArrayList<>();
     private long lastChanged;
     private boolean changed;
-    private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
-    private int displayedJobInstanceIndex;
 
     @Override
-    public @NotNull Visibility getWantedVisibility() {
-        return this.wantedVisibility;
-    }
-
-    @Override
-    public void update(@NotNull ToastManager toastManager, long l) {
+    public @NotNull Visibility render(@NotNull GuiGraphics guiGraphics, @NotNull ToastComponent toastComponent, long timeSinceLastVisible) {
         if (this.changed) {
-            this.lastChanged = l;
+            this.lastChanged = timeSinceLastVisible;
             this.changed = false;
         }
 
         if (this.jobInstances.isEmpty()) {
-            this.wantedVisibility = Toast.Visibility.HIDE;
-        } else {
-            this.wantedVisibility = l - this.lastChanged >= DISPLAY_TIME * toastManager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
+            return Visibility.HIDE;
         }
 
-        this.displayedJobInstanceIndex = (int)(
-                l / Math.max(1.0, DISPLAY_TIME * toastManager.getNotificationDisplayTimeMultiplier() / this.jobInstances.size()) % this.jobInstances.size()
-        );
-    }
+        double displayTime = DISPLAY_TIME * toastComponent.getNotificationDisplayTimeMultiplier();
+        Entry entry = this.jobInstances.get((int) (timeSinceLastVisible / Math.max(1.0, displayTime / this.jobInstances.size()) % this.jobInstances.size()));
+        GuiSprites.blit(guiGraphics, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.drawString(toastComponent.getMinecraft().font, entry.jobInstance.getName(), 30, 7, -11534256, false);
+        guiGraphics.drawString(toastComponent.getMinecraft().font, JobsPlus.API.translatable("job.level_up.toast", entry.level), 30, 18, -16777216, false);
+        guiGraphics.renderFakeItem(entry.jobInstance.getIconItem(), 8, 8);
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, @NotNull Font font, long l) {
-        Entry entry = this.jobInstances.get(this.displayedJobInstanceIndex);
-        guiGraphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
-        guiGraphics.text(font, entry.jobInstance.getName(), 30, 7, -11534256, false);
-        guiGraphics.text(font, JobsPlus.API.translatable("job.level_up.toast", entry.level), 30, 18, -16777216, false);
-        guiGraphics.fakeItem(entry.jobInstance.getIconItem(), 8, 8);
+        return timeSinceLastVisible - this.lastChanged >= displayTime ? Visibility.HIDE : Visibility.SHOW;
     }
 
     private void addItem(JobInstance jobInstance, int level) {
@@ -59,11 +45,11 @@ public class LevelUpJobToast implements Toast {
         this.changed = true;
     }
 
-    public static void addOrUpdate(ToastManager toastManager, JobInstance jobInstance, int level) {
-        LevelUpJobToast levelUpJobToast = toastManager.getToast(LevelUpJobToast.class, NO_TOKEN);
+    public static void addOrUpdate(ToastComponent toastComponent, JobInstance jobInstance, int level) {
+        LevelUpJobToast levelUpJobToast = toastComponent.getToast(LevelUpJobToast.class, NO_TOKEN);
         if (levelUpJobToast == null) {
             levelUpJobToast = new LevelUpJobToast();
-            toastManager.addToast(levelUpJobToast);
+            toastComponent.addToast(levelUpJobToast);
         }
         levelUpJobToast.addItem(jobInstance, level);
     }

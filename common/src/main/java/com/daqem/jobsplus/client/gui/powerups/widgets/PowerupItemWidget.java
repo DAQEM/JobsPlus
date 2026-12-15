@@ -17,13 +17,12 @@ import com.daqem.uilib.api.skilltree.ISkillTreeItem;
 import com.daqem.uilib.api.widget.skilltree.ISkillTreeItemWidget;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
+import com.daqem.uilib.util.GuiSprites;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,14 +37,14 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
             if (btn instanceof PowerupItemWidget button && button.isActive()) {
                 Powerup powerUp = button.getPowerup();
                 PowerupInstance powerupInstance = powerUp.getPowerupInstance();
-                Identifier location = button.getState().getJob().getJobInstance().getIdentifier();
+                ResourceLocation location = button.getState().getJob().getJobInstance().getIdentifier();
                 if (powerUp.getState() == PowerupState.ACTIVE || powerUp.getState() == PowerupState.INACTIVE) {
                     Knot.NETWORKING.sendToServer(new ServerboundTogglePowerUpPacket(location, powerupInstance.getIdentifier()));
-                    if (Minecraft.getInstance().gui.screen() instanceof PowerupsScreen powerupsScreen) {
+                    if (Minecraft.getInstance().screen instanceof PowerupsScreen powerupsScreen) {
                         button.getPowerup().setState(powerUp.getState() == PowerupState.ACTIVE ? PowerupState.INACTIVE : PowerupState.ACTIVE);
                     }
                 } else if (powerUp.getState() == PowerupState.NOT_OWNED) {
-                    Minecraft.getInstance().gui.setScreen(new ConfirmationScreen(Minecraft.getInstance().gui.screen(), new ConfirmationScreenState(
+                    Minecraft.getInstance().setScreen(new ConfirmationScreen(Minecraft.getInstance().screen, new ConfirmationScreenState(
                             JobsPlus.API.translatable("gui.confirmation.purchase_powerup", powerupInstance.getName(), powerupInstance.getPrice()),
                             () -> {
                                 Knot.NETWORKING.sendToServer(new ServerboundStartPowerupPacket(location, powerupInstance.getIdentifier()));
@@ -61,7 +60,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.blitSlot(guiGraphics);
     }
 
@@ -73,10 +72,10 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
         return powerup;
     }
 
-    private Identifier getSprite() {
-        Identifier defaultSprite = JobsPlus.API.getId("powerups/slot_active");
-        Identifier lockedSprite = JobsPlus.API.getId("powerups/slot_locked");
-        Identifier notOwnedSprite = JobsPlus.API.getId("powerups/slot_not_owned");
+    private ResourceLocation getSprite() {
+        ResourceLocation defaultSprite = JobsPlus.API.getId("powerups/slot_active");
+        ResourceLocation lockedSprite = JobsPlus.API.getId("powerups/slot_locked");
+        ResourceLocation notOwnedSprite = JobsPlus.API.getId("powerups/slot_not_owned");
         if (this.powerup == null) {
             Job job = state.getJob();
             if (job.getLevel() > 0) {
@@ -98,9 +97,9 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
         };
     }
 
-    private void blitSlot(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(
-                GuiPipeline.TEXTURED,
+    private void blitSlot(GuiGraphics guiGraphics) {
+        GuiSprites.blit(
+                guiGraphics,
                 this.getSprite(),
                 this.getX(),
                 this.getY(),
@@ -109,12 +108,12 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
         );
 
         ItemStack icon = this.powerup != null ? this.powerup.getPowerupInstance().getIcon() : state.getJob().getJobInstance().getIconItem();
-        guiGraphics.fakeItem(
+        guiGraphics.renderFakeItem(
                 icon,
                 this.getX() + 5,
                 this.getY() + 5
         );
-        guiGraphics.itemDecorations(
+        guiGraphics.renderItemDecorations(
                 Minecraft.getInstance().font,
                 icon,
                 this.getX() + 5,
@@ -123,30 +122,30 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
     }
 
     @Override
-    public void extractTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void extractTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (this.isMouseOver(mouseX, mouseY)) {
             Component title = this.powerup != null ? this.powerup.getPowerupInstance().getName() : state.getJob().getJobInstance().getName();
             Component description = this.powerup != null ? this.powerup.getPowerupInstance().getDescription() : state.getJob().getJobInstance().getDescription();
             int titleWidth = Math.max(50, Minecraft.getInstance().font.width(title));
             MultiLineTextComponent descriptionComponent = new MultiLineTextComponent(0, 0, titleWidth + getWidth() + 10, description, 0xFF1E1410);
             if (getX() + getWidth() + titleWidth + 18 > guiGraphics.guiWidth()) {
-                guiGraphics.blitSprite(
-                        GuiPipeline.TEXTURED,
+                GuiSprites.blit(
+                        guiGraphics,
                         JobsPlus.API.getId("powerups/text_background"),
                         this.getX() - titleWidth - 18,
                         this.getY() + 7,
                         this.getWidth() + titleWidth + 24,
                         20 + descriptionComponent.getHeight() + 6 + (this.powerup != null && this.powerup.getPowerupInstance().getRequiredLevel() > 0 ? 25 : 13)
                 );
-                guiGraphics.blitSprite(
-                        GuiPipeline.TEXTURED,
+                GuiSprites.blit(
+                        guiGraphics,
                         JobsPlus.API.getId("powerups/bar"),
                         this.getX() - titleWidth - 18,
                         this.getY() + 3,
                         this.getWidth() + titleWidth + 24,
                         20
                 );
-                guiGraphics.text(
+                guiGraphics.drawString(
                         Minecraft.getInstance().font,
                         title,
                         this.getX() - titleWidth - 6,
@@ -155,8 +154,8 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         false
                 );
                 if (this.powerup != null) {
-                    guiGraphics.blitSprite(
-                            GuiPipeline.TEXTURED,
+                    GuiSprites.blit(
+                            guiGraphics,
                             JobsPlus.API.getId("powerups/line"),
                             this.getX() - titleWidth - 12,
                             this.getY() + 29 + descriptionComponent.getHeight() + 1,
@@ -165,7 +164,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                     );
                     int requiredLevel = this.powerup.getPowerupInstance().getRequiredLevel();
                     if (requiredLevel > 0) {
-                        guiGraphics.text(
+                        guiGraphics.drawString(
                                 Minecraft.getInstance().font,
                                 JobsPlus.API.translatable("gui.powerups.required_level", requiredLevel),
                                 this.getX() - titleWidth - 11,
@@ -175,7 +174,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         );
                     }
                     MutableComponent price = JobsPlus.API.translatable("gui.powerups.price", this.powerup.getPowerupInstance().getPrice());
-                    guiGraphics.text(
+                    guiGraphics.drawString(
                             Minecraft.getInstance().font,
                             price,
                             this.getX() - titleWidth - 11,
@@ -183,8 +182,8 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                             0xFF1E1410,
                             false
                     );
-                    guiGraphics.blitSprite(
-                            GuiPipeline.TEXTURED,
+                    GuiSprites.blit(
+                            guiGraphics,
                             JobsPlus.API.getId("jobs/coins"),
                             this.getX() - titleWidth - 11 + Minecraft.getInstance().font.width(price) + 2,
                             this.getY() + 29 + descriptionComponent.getHeight() + (requiredLevel > 0 ? 15 : 4),
@@ -196,23 +195,23 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                 descriptionComponent.setY(this.getY() + 29);
                 descriptionComponent.extractRenderStateBase(guiGraphics, mouseX, mouseY,0, 0, 0);
             } else {
-                guiGraphics.blitSprite(
-                        GuiPipeline.TEXTURED,
+                GuiSprites.blit(
+                        guiGraphics,
                         JobsPlus.API.getId("powerups/text_background"),
                         this.getX() - 6,
                         this.getY() + 7,
                         this.getWidth() + titleWidth + 24,
                         20 + descriptionComponent.getHeight() + 6 + (this.powerup != null && this.powerup.getPowerupInstance().getRequiredLevel() > 0 ? 25 : 13)
                 );
-                guiGraphics.blitSprite(
-                        GuiPipeline.TEXTURED,
+                GuiSprites.blit(
+                        guiGraphics,
                         JobsPlus.API.getId("powerups/bar"),
                         this.getX() - 6,
                         this.getY() + 3,
                         this.getWidth() +titleWidth + 24,
                         20
                 );
-                guiGraphics.text(
+                guiGraphics.drawString(
                         Minecraft.getInstance().font,
                         title,
                         this.getX() + this.getWidth() + 8,
@@ -221,8 +220,8 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         false
                 );
                 if (this.powerup != null) {
-                    guiGraphics.blitSprite(
-                            GuiPipeline.TEXTURED,
+                    GuiSprites.blit(
+                            guiGraphics,
                             JobsPlus.API.getId("powerups/line"),
                             this.getX(),
                             this.getY() + 29 + descriptionComponent.getHeight() + 1,
@@ -231,7 +230,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                     );
                     int requiredLevel = this.powerup.getPowerupInstance().getRequiredLevel();
                     if (requiredLevel > 0) {
-                        guiGraphics.text(
+                        guiGraphics.drawString(
                                 Minecraft.getInstance().font,
                                 JobsPlus.API.translatable("gui.powerups.required_level", requiredLevel),
                                 this.getX() + 1,
@@ -241,7 +240,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                         );
                     }
                     MutableComponent price = JobsPlus.API.translatable("gui.powerups.price", this.powerup.getPowerupInstance().getPrice());
-                    guiGraphics.text(
+                    guiGraphics.drawString(
                             Minecraft.getInstance().font,
                             price,
                             this.getX() + 1,
@@ -249,8 +248,8 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
                             0xFF1E1410,
                             false
                     );
-                    guiGraphics.blitSprite(
-                            GuiPipeline.TEXTURED,
+                    GuiSprites.blit(
+                            guiGraphics,
                             JobsPlus.API.getId("jobs/coins"),
                             this.getX() + 1 + Minecraft.getInstance().font.width(price) + 2,
                             this.getY() + 29 + descriptionComponent.getHeight() + (requiredLevel > 0 ? 15 : 4),
@@ -272,7 +271,7 @@ public class PowerupItemWidget extends CustomButtonWidget implements ISkillTreeI
     }
 
     @Override
-    protected boolean isValidClickButton(@NotNull MouseButtonInfo mouseButtonInfo) {
+    protected boolean isValidClickButton(int button) {
         if (hasPowerup()) return true;
 
         boolean isCorrectPowerupState = this.powerup != null && this.powerup.getState() != PowerupState.LOCKED;

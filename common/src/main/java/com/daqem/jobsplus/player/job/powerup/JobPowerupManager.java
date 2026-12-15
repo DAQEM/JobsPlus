@@ -3,7 +3,7 @@ package com.daqem.jobsplus.player.job.powerup;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.Job;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -11,7 +11,7 @@ import java.util.*;
 public class JobPowerupManager {
 
     private final Job job;
-    private final Map<Identifier, Powerup> powerups;
+    private final Map<ResourceLocation, Powerup> powerups;
 
     public JobPowerupManager(Job job, @NotNull List<Powerup> powerupsList) {
         this.job = job;
@@ -19,7 +19,7 @@ public class JobPowerupManager {
         for (Powerup powerup : powerupsList) {
             PowerupInstance powerupInstance = powerup.getPowerupInstance();
             if (powerupInstance != null) {
-                Identifier id = powerupInstance.getIdentifier();
+                ResourceLocation id = powerupInstance.getIdentifier();
                 if (id != null) {
                     this.powerups.put(id, powerup);
                 }
@@ -34,7 +34,7 @@ public class JobPowerupManager {
         return getPowerup(powerupInstance.getIdentifier());
     }
 
-    public Optional<Powerup> getPowerup(Identifier powerupLocation) {
+    public Optional<Powerup> getPowerup(ResourceLocation powerupLocation) {
         if (powerupLocation == null) {
             return Optional.empty();
         }
@@ -61,7 +61,7 @@ public class JobPowerupManager {
 
     public boolean addPowerup(PowerupInstance powerupInstance, PowerupState powerupState) {
         if (canAddPowerup(powerupInstance)) {
-            Identifier id = powerupInstance.getIdentifier();
+            ResourceLocation id = powerupInstance.getIdentifier();
             if (id != null) {
                 this.powerups.put(id, new Powerup(powerupInstance, powerupState));
                 this.job.markPowerupsDirty();
@@ -82,7 +82,7 @@ public class JobPowerupManager {
     }
 
     public void forceAddPowerup(PowerupInstance powerupInstance, PowerupState powerupState) {
-        Identifier id = powerupInstance.getIdentifier();
+        ResourceLocation id = powerupInstance.getIdentifier();
         if (id != null) {
             this.powerups.put(id, new Powerup(powerupInstance, powerupState));
             this.job.markPowerupsDirty();
@@ -98,7 +98,7 @@ public class JobPowerupManager {
         for (Powerup powerup : powerups) {
             PowerupInstance powerupInstance = powerup.getPowerupInstance();
             if (powerupInstance != null) {
-                Identifier id = powerupInstance.getIdentifier();
+                ResourceLocation id = powerupInstance.getIdentifier();
                 if (id != null) {
                     this.powerups.put(id, powerup);
                 }

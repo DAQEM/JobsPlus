@@ -4,6 +4,27 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.2.0-PR1] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Added a `publish-snapshot.yml` workflow, which publishes `-PR` versions from the `1.21.1-snapshot` branch to the DAQEM snapshot Maven.
+
+### Changed
+- Backported Jobs+ `23.2.0` and `testmod` from Minecraft 26.4 to Minecraft 1.21.1 across Fabric and NeoForge (Java 21, Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, Parchment `2024.11.17`, Fabric Loom Remap `1.17.21`, Gradle `9.9.4`). All jobs, power-ups, commands, screens, toasts, and the HUD editor of 26.4 are kept.
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR1`, UILib `9.1.0-PR2`, YAMLConfig `9.1.0-PR2`, Arc `9.2.0-PR2`, and Item Restrictions `9.1.0-PR1`.
+- Player data and the leaderboard are read and written as NBT compounds under the same `JobsPlus` and `JobsPlusLeaderboard` keys as on Minecraft 26.4.
+- The leaderboard keeps track of players that left the server itself, so that their skin is still shown, as Minecraft 1.21.1 forgets them.
+- **Breaking for addons:** `Identifier` is `ResourceLocation` on Minecraft 1.21.1. Jobs+'s own method names, such as `getIdentifier`, are unchanged.
+- **Breaking for addons:** Minecraft 1.21.1 has no `ItemStackTemplate`, so the `JobInstance` and `PowerupInstance` constructors take an `ItemStack` as icon.
+- **Breaking for addons:** `JobArgument`, `PowerupArgument`, and `EnumArgument` are Brigadier `ArgumentType`s again. `JobArgument.TYPE` and `PowerupArgument.TYPE` are `SingletonArgumentInfo`s, and `EnumArgument.TYPE` is replaced by `EnumArgument.Info`.
+- **Breaking for addons:** Components and widgets take a `GuiGraphics`, and widgets draw in `renderWidget` with the mouse position and partial ticks. See the UILib `9.1.0` changelog.
+
+### Removed
+- Removed `JobInstance#getIconTemplate` and `PowerupInstance#getIconTemplate`. Use `getIconItem` and `getIcon`.
+- The mouse cursor no longer changes over scroll bars, as Minecraft 1.21.1 has no cursor types.
+
 ## [23.2.0] - 2026-12-13
 
 ### Changed

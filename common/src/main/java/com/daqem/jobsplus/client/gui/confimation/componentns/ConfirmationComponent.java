@@ -18,7 +18,7 @@ public class ConfirmationComponent extends EmptyComponent {
         ConfirmationButtonWidget cancelButton = new ConfirmationButtonWidget(
                 confirmationTextComponent.getWidth() / 2 - buttonWidth - 3
                 , confirmationTextComponent.getHeight(), buttonWidth, 30, JobsPlus.API.translatable("gui.confirmation.cancel"), button -> {
-                    Screen screen = Minecraft.getInstance().gui.screen();
+                    Screen screen = Minecraft.getInstance().screen;
                     if (screen != null) {
                         screen.onClose();
                     }

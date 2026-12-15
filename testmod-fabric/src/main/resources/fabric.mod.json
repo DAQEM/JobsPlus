@@ -16,5 +16,10 @@
     "client": [
       "com.daqem.jobsplus.test.TestModClient::init"
     ]
+  },
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "jobsplus": "*"
   }
 }

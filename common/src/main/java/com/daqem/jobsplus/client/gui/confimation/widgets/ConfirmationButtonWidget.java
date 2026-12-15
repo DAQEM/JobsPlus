@@ -3,9 +3,8 @@ package com.daqem.jobsplus.client.gui.confimation.widgets;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -20,11 +19,11 @@ public class ConfirmationButtonWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractDefaultLabel(@NotNull ActiveTextCollector activeTextCollector) {
+    public void renderString(@NotNull GuiGraphics guiGraphics, @NotNull Font font, int color) {
     }
 
-    public void text(GuiGraphicsExtractor guiGraphics, Font font) {
-        guiGraphics.text(
+    public void text(GuiGraphics guiGraphics, Font font) {
+        guiGraphics.drawString(
                 font,
                 this.getMessage(),
                 this.getX() + (this.getWidth() - font.width(this.getMessage())) / 2 + 1,
@@ -35,8 +34,8 @@ public class ConfirmationButtonWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
-        super.extractContents(guiGraphics);
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         this.text(guiGraphics, Minecraft.getInstance().font);
     }
 }

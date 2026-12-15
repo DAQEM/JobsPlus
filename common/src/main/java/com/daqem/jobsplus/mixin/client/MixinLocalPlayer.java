@@ -15,7 +15,8 @@ import com.daqem.jobsplus.player.job.Job;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -23,12 +24,12 @@ import net.minecraft.world.level.Level;
 public abstract class MixinLocalPlayer extends Player implements JobsPlayer {
 
     @Unique
-    private final Map<Identifier, Job> jobsplus$jobs = new HashMap<>();
+    private final Map<ResourceLocation, Job> jobsplus$jobs = new HashMap<>();
     @Unique
     private double jobsplus$coins = 0;
 
-    public MixinLocalPlayer(Level level, GameProfile gameProfile) {
-        super(level, gameProfile);
+    public MixinLocalPlayer(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
+        super(level, pos, yRot, gameProfile);
     }
 
     @Override
@@ -70,7 +71,7 @@ public abstract class MixinLocalPlayer extends Player implements JobsPlayer {
     }
 
     @Override
-    public Job jobsplus$getJob(Identifier jobLocation) {
+    public Job jobsplus$getJob(ResourceLocation jobLocation) {
         return jobsplus$getJob(JobInstance.of(jobLocation));
     }
 

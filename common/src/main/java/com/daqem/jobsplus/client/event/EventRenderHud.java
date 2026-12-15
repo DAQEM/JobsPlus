@@ -10,6 +10,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class EventRenderHud {
 
+    // Every vanilla HUD layer is drawn 200 further to the front, stay above all of them
+    private static final float HUD_Z = 9000.0F;
+
     public static void registerEvent() {
         AtomicReference<JobsStatusBarsContainerComponent> component = new AtomicReference<>(null);
         Knot.Events.Client.HUD_RENDER.register((graphics, deltaTracker) -> {
@@ -19,7 +22,10 @@ public class EventRenderHud {
                 if (component.get() == null) {
                     component.set(new JobsStatusBarsContainerComponent());
                 } else {
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 0, HUD_Z);
                     component.get().extractRenderState(graphics, 0, 0, 1.0f, jobsPlayer);
+                    graphics.pose().popPose();
                 }
             }
         });

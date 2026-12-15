@@ -4,8 +4,8 @@ import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.jobsplus.client.gui.jobs.widgets.PowerupsButtonWidget;
 import com.daqem.uilib.gui.component.AbstractComponent;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class JobsComponent extends AbstractComponent {
 
@@ -37,9 +37,9 @@ public class JobsComponent extends AbstractComponent {
 
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
-        guiGraphics.blitSprite(
-                GuiPipeline.TEXTURED,
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        GuiSprites.blit(
+                guiGraphics,
                 JobsPlus.API.getId("jobs/background"),
                 this.getTotalX(),
                 this.getTotalY(),

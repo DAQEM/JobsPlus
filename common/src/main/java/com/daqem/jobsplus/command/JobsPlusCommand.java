@@ -5,7 +5,6 @@ import com.daqem.jobsplus.networking.s2c.ClientboundOpenHudEditorPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.knot.Knot;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,14 +27,14 @@ public class JobsPlusCommand {
                             ServerPlayer serverPlayer = context.getSource().getPlayer();
                             if (serverPlayer != null) {
                                 serverPlayer.sendSystemMessage(JobsPlus.API.literal(
-                                        serverPlayer.getMainHandItem().tags().map(itemTagKey -> itemTagKey.location().toString()).collect(Collectors.joining(", "))
+                                        serverPlayer.getMainHandItem().getTags().map(itemTagKey -> itemTagKey.location().toString()).collect(Collectors.joining(", "))
                                 ));
                             }
                             return 0;
                         })
                 )
                 .then(Commands.literal("toggleexp")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer serverPlayer = context.getSource().getPlayer();
                             if (serverPlayer instanceof JobsServerPlayer jobsServerPlayer) {
@@ -47,7 +46,7 @@ public class JobsPlusCommand {
                         })
                 )
                 .then(Commands.literal("togglecoins")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer serverPlayer = context.getSource().getPlayer();
                             if (serverPlayer instanceof JobsServerPlayer jobsServerPlayer) {

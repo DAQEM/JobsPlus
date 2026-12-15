@@ -2,6 +2,7 @@ package com.daqem.jobsplus.mixin;
 
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobManager;
@@ -15,16 +16,17 @@ import com.daqem.jobsplus.player.job.Job;
 import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.knot.Knot;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -51,8 +53,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
     @Unique
     private boolean jobsplus$isCoinsEnabled = true;
 
-    public MixinServerPlayer(Level level, GameProfile gameProfile) {
-        super(level, gameProfile);
+    public MixinServerPlayer(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
+        super(level, pos, yRot, gameProfile);
     }
 
     @Override
@@ -107,7 +109,7 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
     }
 
     @Override
-    public Job jobsplus$getJob(Identifier jobLocation) {
+    public Job jobsplus$getJob(ResourceLocation jobLocation) {
         return this.jobsplus$jobs.stream()
                 .filter(job -> job.getJobInstance().getIdentifier().equals(jobLocation))
                 .findFirst()
@@ -214,17 +216,20 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         this.jobsplus$jobs.forEach(Job::markPowerupsDirty);
     }
 
-    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V")
-    public void addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
-        output.store("JobsPlus", ServerPlayerData.CODEC, new ServerPlayerData(
-                this.jobsplus$jobs,
-                this.jobsplus$coins)
-        );
+    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
+    public void addAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+        ServerPlayerData.CODEC.encodeStart(NbtOps.INSTANCE, new ServerPlayerData(
+                        this.jobsplus$jobs,
+                        this.jobsplus$coins))
+                .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to save Jobs+ data of player {}: {}", this.getStringUUID(), error))
+                .ifPresent(tag -> compound.put("JobsPlus", tag));
     }
 
-    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V")
-    public void readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
-        input.read("JobsPlus", ServerPlayerData.CODEC).ifPresent(serverPlayerData -> {
+    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
+    public void readAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+        Optional.ofNullable(compound.get("JobsPlus")).flatMap(tag -> ServerPlayerData.CODEC.parse(NbtOps.INSTANCE, tag)
+                .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to load Jobs+ data of player {}: {}", this.getStringUUID(), error))
+        ).ifPresent(serverPlayerData -> {
             this.jobsplus$jobs = serverPlayerData.jobs().stream()
                     .filter(job -> job.getJobInstance() != null)
                     .peek(job -> job.setPlayer(this))

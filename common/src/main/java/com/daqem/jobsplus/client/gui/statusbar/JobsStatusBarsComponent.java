@@ -4,8 +4,8 @@ import com.daqem.jobsplus.config.JobsPlusClientConfig;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.daqem.uilib.gui.component.EmptyComponent;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.List;
@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class JobsStatusBarsComponent extends EmptyComponent {
 
-    private final Map<Identifier, JobStatusBarComponent> statusbarComponents = new HashMap<>();
+    private final Map<ResourceLocation, JobStatusBarComponent> statusbarComponents = new HashMap<>();
     private final JobsPlayer jobsPlayer;
 
     public JobsStatusBarsComponent(JobsPlayer jobsPlayer) {
@@ -23,12 +23,12 @@ public class JobsStatusBarsComponent extends EmptyComponent {
     }
 
     @Override
-    public void extractRenderStateBase(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderStateBase(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         List<String> jobs = JobsPlusClientConfig.jobStatusBarJobs.get();
 
         // Handle addition and removal of status bar components based on config
         for (String jobLocation : jobs) {
-            Identifier resourceLocation = Identifier.tryParse(jobLocation);
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(jobLocation);
             if (resourceLocation != null && !statusbarComponents.containsKey(resourceLocation)) {
                 Job job = jobsPlayer.jobsplus$getJob(resourceLocation);
                 if (job == null) continue;
@@ -67,25 +67,25 @@ public class JobsStatusBarsComponent extends EmptyComponent {
                     this.getY() + this.getHeight(),
                     JobsPlusClientConfig.jobStatusBarBackgroundColor.get().intValue()
             );
-            guiGraphics.horizontalLine(
+            guiGraphics.hLine(
                     this.getX(),
                     this.getX() + this.getWidth() - 1,
                     this.getY(),
                     JobsPlusClientConfig.jobStatusBarBackgroundBorderColor.get().intValue()
             );
-            guiGraphics.horizontalLine(
+            guiGraphics.hLine(
                     this.getX(),
                     this.getX() + this.getWidth() - 1,
                     this.getY() + this.getHeight() - 1,
                     JobsPlusClientConfig.jobStatusBarBackgroundBorderColor.get().intValue()
             );
-            guiGraphics.verticalLine(
+            guiGraphics.vLine(
                     this.getX(),
                     this.getY(),
                     this.getY() + this.getHeight(),
                     JobsPlusClientConfig.jobStatusBarBackgroundBorderColor.get().intValue()
             );
-            guiGraphics.verticalLine(
+            guiGraphics.vLine(
                     this.getX() + this.getWidth() - 1,
                     this.getY(),
                     this.getY() + this.getHeight(),

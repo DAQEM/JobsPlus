@@ -31,7 +31,7 @@ public class ConfirmationScreen extends AbstractScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(this.previousScreen);
+        this.minecraft.setScreen(this.previousScreen);
     }
 
     @Override

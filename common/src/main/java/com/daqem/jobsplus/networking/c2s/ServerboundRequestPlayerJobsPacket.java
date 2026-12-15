@@ -23,7 +23,7 @@ import com.daqem.jobsplus.player.job.Job;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public record ServerboundRequestPlayerJobsPacket(UUID playerUUID) implements CustomPacketPayload {
@@ -43,7 +43,7 @@ public record ServerboundRequestPlayerJobsPacket(UUID playerUUID) implements Cus
 
     public void handle(ServerboundContext context) {
         if (context.player() instanceof JobsServerPlayer sender) {
-            Map<Identifier, LeaderboardPlayer> jobsMap = new HashMap<>(sender.jobsplus$getLevelData().jobsplus$getPlayerJobEntries().getOrDefault(this.playerUUID, new HashMap<>()));
+            Map<ResourceLocation, LeaderboardPlayer> jobsMap = new HashMap<>(sender.jobsplus$getLevelData().jobsplus$getPlayerJobEntries().getOrDefault(this.playerUUID, new HashMap<>()));
 
             JobManager.getInstance().getJobs().forEach((resourceLocation, jobInstance) ->
                     jobsMap.putIfAbsent(resourceLocation, new LeaderboardPlayer(this.playerUUID, resourceLocation))

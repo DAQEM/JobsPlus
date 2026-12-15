@@ -3,7 +3,6 @@ package com.daqem.jobsplus.client.sound;
 import com.daqem.jobsplus.config.JobsPlusClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -54,7 +53,7 @@ public class JobsPlusSoundManager {
     private static void play(SoundEvent sound, float volume, float pitch, float configMultiplier) {
         Minecraft.getInstance().getSoundManager().play(
                 SimpleSoundInstance.forUI(
-                        Holder.direct(sound),
+                        sound,
                         pitch,
                         volume * configMultiplier
                 )

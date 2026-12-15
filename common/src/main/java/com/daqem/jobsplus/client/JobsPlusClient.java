@@ -13,8 +13,8 @@ import net.minecraft.client.KeyMapping;
 
 public class JobsPlusClient {
 
-    private static final KeyMapping.Category JOBSPLUS_CATEGORY = new KeyMapping.Category(JobsPlus.API.getId("category"));
-    public static final KeyMapping OPEN_MENU = new KeyMapping("key.jobsplus.open_menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, JOBSPLUS_CATEGORY);
+    private static final String JOBSPLUS_CATEGORY = "key.category.jobsplus.category";
+    public static final KeyMapping OPEN_MENU = new KeyMapping("key.jobsplus.open_menu", InputConstants.Type.KEYSYM, InputConstants.KEY_J, JOBSPLUS_CATEGORY);
 
     public static void init() {
         JobsPlusClientConfig.init();

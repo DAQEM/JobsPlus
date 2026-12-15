@@ -4,15 +4,15 @@ import com.daqem.jobsplus.JobsPlus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record ClientboundUnlockPowerupPacket(Identifier powerupLocation) implements CustomPacketPayload {
+public record ClientboundUnlockPowerupPacket(ResourceLocation powerupLocation) implements CustomPacketPayload {
 
     public static final Type<@NotNull ClientboundUnlockPowerupPacket> TYPE = new Type<>(JobsPlus.API.getId("clientbound_unlock_powerup_packet"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUnlockPowerupPacket> STREAM_CODEC = StreamCodec.composite(
-            Identifier.STREAM_CODEC,
+            ResourceLocation.STREAM_CODEC,
             ClientboundUnlockPowerupPacket::powerupLocation,
             ClientboundUnlockPowerupPacket::new
     );

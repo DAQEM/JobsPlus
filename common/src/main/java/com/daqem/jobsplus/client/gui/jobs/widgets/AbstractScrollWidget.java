@@ -1,12 +1,9 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets;
 
 import com.daqem.jobsplus.JobsPlus;
-import com.daqem.jobsplus.mixin.client.AbstractScrollAreaAccessor;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.input.MouseButtonEvent;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class AbstractScrollWidget extends ScrollContainerWidget {
@@ -27,14 +24,14 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
     }
 
     @Override
-    public boolean updateScrolling(MouseButtonEvent event) {
-        ((AbstractScrollAreaAccessor) this).jobsplus$setScrolling(this.scrollable()
-                && this.isValidClickButton(event.buttonInfo())
-                && event.x() >= this.scrollBarX()
-                && event.x() <= this.scrollBarX() + SCROLL_HANDLE_WIDTH
-                && event.y() >= this.getY()
-                && event.y() < this.getBottom());
-        return ((AbstractScrollAreaAccessor) this).jobsplus$getScrolling();
+    public boolean updateScrolling(double mouseX, double mouseY, int button) {
+        this.scrolling = this.scrollable()
+                && this.isValidClickButton(button)
+                && mouseX >= this.scrollBarX()
+                && mouseX <= this.scrollBarX() + SCROLL_HANDLE_WIDTH
+                && mouseY >= this.getY()
+                && mouseY < this.getBottom();
+        return this.scrolling;
     }
 
     protected int scrollBarX() {
@@ -48,23 +45,21 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
     }
 
     @Override
-    protected void extractScrollbar(@NotNull GuiGraphicsExtractor guiGraphics) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
+    protected void extractScrollbar(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (this.scrollable()) {
             int scrollBarX = this.scrollBarX();
             int scrollerHeight = this.scrollerHeight();
             int scrollBarY = this.scrollBarY();
-            guiGraphics.blitSprite(
-                    GuiPipeline.TEXTURED,
+            GuiSprites.blit(
+                    guiGraphics,
                     JobsPlus.API.getId("jobs/scroll_bar"),
                     scrollBarX + 3,
                     this.getY(),
                     8,
                     this.getHeight()
             );
-            guiGraphics.blitSprite(
-                    GuiPipeline.TEXTURED,
+            GuiSprites.blit(
+                    guiGraphics,
                     JobsPlus.API.getId("jobs/scroll_handle"),
                     scrollBarX,
                     Math.clamp(
@@ -75,9 +70,6 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
                     14,
                     scrollerHeight
             );
-            if (this.isOverScrollbar(mouseX, mouseY)) {
-                guiGraphics.requestCursor(((AbstractScrollAreaAccessor) this).jobsplus$getScrolling() ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
-            }
         }
     }
 

@@ -2,9 +2,8 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.daqem.jobsplus.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "client": [
-    "client.AbstractScrollAreaAccessor",
     "client.MixinClientLanguage",
     "client.MixinClientPacketListener",
     "client.MixinLocalPlayer"

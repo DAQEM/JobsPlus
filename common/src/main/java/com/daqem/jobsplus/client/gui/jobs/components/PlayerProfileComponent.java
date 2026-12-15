@@ -2,19 +2,20 @@ package com.daqem.jobsplus.client.gui.jobs.components;
 
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
+import com.daqem.jobsplus.client.player.SeenPlayersHolder;
 import com.daqem.jobsplus.player.LeaderboardPlayer;
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,14 +35,14 @@ public class PlayerProfileComponent extends AbstractComponent {
 
         CustomButtonWidget closeButton = new CustomButtonWidget(-2, 27, 20, 16, JobsPlus.API.translatable("gui.jobs.back"), new WidgetSprites(JobsPlus.API.getId("jobs/player_back"), JobsPlus.API.getId("jobs/player_back_hovered")), button -> state.stopViewingPlayer()) {
             @Override
-            protected void extractDefaultLabel(@NotNull ActiveTextCollector activeTextCollector) {
+            public void renderString(@NotNull GuiGraphics guiGraphics, @NotNull Font font, int color) {
             }
         };
         this.addWidget(closeButton);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         LeaderboardPlayer viewingPlayer = state.getViewingPlayer();
         if (viewingPlayer != null && !viewingPlayer.getUuid().equals(cachedUUID) && !state.getViewingPlayerJobs().isEmpty()) {
             cachedUUID = viewingPlayer.getUuid();
@@ -55,22 +56,22 @@ public class PlayerProfileComponent extends AbstractComponent {
             Minecraft minecraft = Minecraft.getInstance();
             PlayerInfo playerInfo = minecraft.getConnection() != null ? minecraft.getConnection().getPlayerInfo(viewingPlayer.getUuid()) : null;
             if (playerInfo == null) {
-                playerInfo = minecraft.getConnection() != null ? minecraft.getConnection().getSeenPlayers().get(viewingPlayer.getUuid()) : null;
+                playerInfo = minecraft.getConnection() instanceof SeenPlayersHolder holder ? holder.jobsplus$getSeenPlayers().get(viewingPlayer.getUuid()) : null;
             }
 
-            Identifier skinLocation;
+            ResourceLocation skinLocation;
             if (playerInfo != null) {
-                skinLocation = playerInfo.getSkin().body().texturePath();
+                skinLocation = playerInfo.getSkin().texture();
             } else {
-                skinLocation = DefaultPlayerSkin.get(viewingPlayer.getUuid()).body().texturePath();
+                skinLocation = DefaultPlayerSkin.get(viewingPlayer.getUuid()).texture();
             }
 
-            PlayerFaceExtractor.extractRenderState(guiGraphics, skinLocation, getTotalX() + 21, getTotalY() + 20, 24, true, false, -1);
+            PlayerFaceRenderer.draw(guiGraphics, skinLocation, getTotalX() + 21, getTotalY() + 20, 24, true, false);
 
             TruncatedTextComponent nameComponent = new TruncatedTextComponent(getTotalX() + 48, getTotalY() + 20, getWidth() - 48, JobsPlus.API.literal(viewingPlayer.getPlayerName()), 0xFF333333);
             nameComponent.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
 
-            boolean isOnline = minecraft.getConnection() != null && minecraft.getConnection().getOnlinePlayers().stream().anyMatch(player -> player.getProfile().id().equals(viewingPlayer.getUuid()));
+            boolean isOnline = minecraft.getConnection() != null && minecraft.getConnection().getOnlinePlayers().stream().anyMatch(player -> player.getProfile().getId().equals(viewingPlayer.getUuid()));
             TruncatedTextComponent statusComponent = new TruncatedTextComponent(getTotalX() + 48, getTotalY() + 20 + 9 + 2, getWidth() - 48, JobsPlus.API.literal(isOnline ? "Online" : "Offline"), isOnline ? 0xFF55AA55 : 0xFFAA5555);
             statusComponent.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
         }

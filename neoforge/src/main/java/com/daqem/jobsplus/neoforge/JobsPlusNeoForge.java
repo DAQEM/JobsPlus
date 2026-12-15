@@ -4,7 +4,8 @@ import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.command.arguments.EnumArgument;
 import com.daqem.jobsplus.command.arguments.JobArgument;
 import com.daqem.jobsplus.command.arguments.PowerupArgument;
-import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -19,10 +20,11 @@ public class JobsPlusNeoForge {
     }
 
     private void registerCommandArgumentTypes(IEventBus modEventBus) {
-        DeferredRegister<SerializableArgument.Type<?>> argTypeRegistry = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, JobsPlus.MOD_ID);
-        argTypeRegistry.register("job", () -> JobArgument.TYPE);
-        argTypeRegistry.register("powerup", () -> PowerupArgument.TYPE);
-        argTypeRegistry.register("enum", () -> EnumArgument.TYPE);
+        DeferredRegister<ArgumentTypeInfo<?, ?>> argTypeRegistry = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, JobsPlus.MOD_ID);
+        argTypeRegistry.register("job", () -> ArgumentTypeInfos.registerByClass(JobArgument.class, JobArgument.TYPE));
+        argTypeRegistry.register("powerup", () -> ArgumentTypeInfos.registerByClass(PowerupArgument.class, PowerupArgument.TYPE));
+        //noinspection rawtypes,unchecked
+        argTypeRegistry.register("enum", () -> ArgumentTypeInfos.registerByClass(EnumArgument.class, new EnumArgument.Info()));
         argTypeRegistry.register(modEventBus);
     }
 }

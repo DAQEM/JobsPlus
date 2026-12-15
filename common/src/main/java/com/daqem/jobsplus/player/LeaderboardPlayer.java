@@ -8,7 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class LeaderboardPlayer {
 
@@ -18,14 +18,14 @@ public class LeaderboardPlayer {
     );
 
     private final UUID uuid;
-    private final Identifier jobLocation;
+    private final ResourceLocation jobLocation;
     private String playerName;
     private int level;
     private double experience;
 
     private int rank;
 
-    public LeaderboardPlayer(UUID uuid, Identifier jobLocation) {
+    public LeaderboardPlayer(UUID uuid, ResourceLocation jobLocation) {
         this.uuid = uuid;
         this.jobLocation = jobLocation;
         this.playerName = "Unknown";
@@ -34,7 +34,7 @@ public class LeaderboardPlayer {
         this.rank = -1;
     }
 
-    public LeaderboardPlayer(UUID uuid, Identifier jobLocation, String playerName, int level, double experience) {
+    public LeaderboardPlayer(UUID uuid, ResourceLocation jobLocation, String playerName, int level, double experience) {
         this.uuid = uuid;
         this.jobLocation = jobLocation;
         this.playerName = playerName;
@@ -47,7 +47,7 @@ public class LeaderboardPlayer {
         return uuid;
     }
 
-    public Identifier getJobLocation() {
+    public ResourceLocation getJobLocation() {
         return jobLocation;
     }
 
@@ -96,7 +96,7 @@ public class LeaderboardPlayer {
     public static <T> LeaderboardPlayer deserialize(Dynamic<T> dynamic) {
         return new LeaderboardPlayer(
                 dynamic.get("uuid").asString().map(UUID::fromString).getOrThrow(),
-                dynamic.get("job").asString().map(Identifier::parse).getOrThrow(),
+                dynamic.get("job").asString().map(ResourceLocation::parse).getOrThrow(),
                 dynamic.get("name").asString().getOrThrow(),
                 dynamic.get("level").asInt(0),
                 dynamic.get("experience").asDouble(0)
@@ -106,7 +106,7 @@ public class LeaderboardPlayer {
     public static LeaderboardPlayer fromNetwork(FriendlyByteBuf friendlyByteBuf) {
         LeaderboardPlayer player = new LeaderboardPlayer(
                 friendlyByteBuf.readUUID(),
-                friendlyByteBuf.readIdentifier(),
+                friendlyByteBuf.readResourceLocation(),
                 friendlyByteBuf.readUtf(),
                 friendlyByteBuf.readVarInt(),
                 friendlyByteBuf.readDouble()
@@ -117,7 +117,7 @@ public class LeaderboardPlayer {
 
     public void toNetwork(FriendlyByteBuf buf) {
         buf.writeUUID(this.uuid);
-        buf.writeIdentifier(this.jobLocation);
+        buf.writeResourceLocation(this.jobLocation);
         buf.writeUtf(this.playerName);
         buf.writeVarInt(this.level);
         buf.writeDouble(this.experience);

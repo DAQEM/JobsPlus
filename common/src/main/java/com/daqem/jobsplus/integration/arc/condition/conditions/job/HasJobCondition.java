@@ -14,13 +14,13 @@ import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class HasJobCondition extends AbstractCondition implements IJobCondition {
 
-    private final Identifier jobLocation;
+    private final ResourceLocation jobLocation;
 
-    public HasJobCondition(boolean inverted, Identifier jobLocation) {
+    public HasJobCondition(boolean inverted, ResourceLocation jobLocation) {
         super(inverted);
         this.jobLocation = jobLocation;
     }
@@ -48,7 +48,7 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition 
         return JobsPlusConditionType.HAS_JOB;
     }
     @Override
-    public Identifier getJobLocation() {
+    public ResourceLocation getJobLocation() {
         return jobLocation;
     }
 
@@ -69,23 +69,23 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition 
     public static class Serializer implements IConditionSerializer<HasJobCondition> {
 
         @Override
-        public HasJobCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public HasJobCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new HasJobCondition(
                     inverted,
                     getIdentifier(jsonObject, "job"));
         }
 
         @Override
-        public HasJobCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public HasJobCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new HasJobCondition(
                     inverted,
-                    friendlyByteBuf.readIdentifier());
+                    friendlyByteBuf.readResourceLocation());
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, HasJobCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeIdentifier(type.jobLocation);
+            friendlyByteBuf.writeResourceLocation(type.jobLocation);
         }
     }
 }

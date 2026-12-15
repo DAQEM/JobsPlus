@@ -1,10 +1,11 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets;
 
+import org.jetbrains.annotations.NotNull;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.jobsplus.client.gui.jobs.tab.RightTab;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
 
 public class RightTabWidget extends CustomButtonWidget {
 
@@ -18,9 +19,9 @@ public class RightTabWidget extends CustomButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
-        guiGraphics.blitSprite(
-                GuiPipeline.TEXTURED,
+    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        GuiSprites.blit(
+                guiGraphics,
                 this.state.getSelectedRightTab() == this.tab ? tab.getActiveSprite() : tab.getInactiveSprite(),
                 this.getX(),
                 this.getY(),

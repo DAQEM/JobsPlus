@@ -36,7 +36,7 @@ public class PowerupsScreen extends AbstractScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(previousScreen);
+        this.minecraft.setScreen(previousScreen);
     }
 
     @Override

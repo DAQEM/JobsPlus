@@ -8,12 +8,11 @@ import com.daqem.jobsplus.config.JobsPlusClientConfig;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -60,7 +59,7 @@ public class HudEditorScreen extends Screen {
         int activeCount = 0;
 
         for (String jobLoc : configJobs) {
-            Identifier loc = Identifier.tryParse(jobLoc);
+            ResourceLocation loc = ResourceLocation.tryParse(jobLoc);
             if (loc != null) {
                 Job job = jobsPlayer.jobsplus$getJob(loc);
                 // Logic matches JobsStatusBarsComponent: only show if job exists
@@ -115,22 +114,22 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        int mouseX = guiGraphics.mouseX();
-        int mouseY = guiGraphics.mouseY();
-        float partialTick = guiGraphics.partialTicks();
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        // Draws the background
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+
         // Draw alignment grid
         int centerX = this.width / 2;
         int centerY = this.height / 2;
 
         // Vertical Center Line (Green if snapped)
-        guiGraphics.verticalLine(centerX, 0, this.height, snappedX ? 0xFF00FF00 : 0x40FFFFFF);
+        guiGraphics.vLine(centerX, 0, this.height, snappedX ? 0xFF00FF00 : 0x40FFFFFF);
         // Horizontal Center Line (Green if snapped)
-        guiGraphics.horizontalLine(0, this.width, centerY, snappedY ? 0xFF00FF00 : 0x40FFFFFF);
+        guiGraphics.hLine(0, this.width, centerY, snappedY ? 0xFF00FF00 : 0x40FFFFFF);
 
         // Instructions
         MutableComponent instructions = JobsPlus.API.translatable("gui.hud_editor.instructions");
-        guiGraphics.text(this.font, instructions, centerX - font.width(instructions) / 2, 20, 0xFFFFFFFF, false);
+        guiGraphics.drawString(this.font, instructions, centerX - font.width(instructions) / 2, 20, 0xFFFFFFFF, false);
 
         // Show "Centered" text if snapped
         String statusText = "X: " + this.componentX + ", Y: " + this.componentY;
@@ -139,7 +138,7 @@ public class HudEditorScreen extends Screen {
         else if (snappedY) statusText += " (Centered Y)";
 
         MutableComponent status = Component.literal(statusText);
-        guiGraphics.text(this.font, status, centerX - font.width(status) / 2, 35, 0xFFAAAAAA, false);
+        guiGraphics.drawString(this.font, status, centerX - font.width(status) / 2, 35, 0xFFAAAAAA, false);
 
         if (this.statusBarsComponent != null) {
             // Force position for rendering
@@ -149,7 +148,7 @@ public class HudEditorScreen extends Screen {
             // Render a bounding box for better visibility
             // Green outline if dragging, White if idle
             int color = this.isDragging ? 0xFF00FF00 : 0xFFFFFFFF;
-            guiGraphics.outline(this.componentX - 1, this.componentY - 1,
+            guiGraphics.renderOutline(this.componentX - 1, this.componentY - 1,
                     this.statusBarsComponent.getWidth() + 2, this.statusBarsComponent.getHeight() + 2,
                     color);
 
@@ -158,24 +157,24 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
-        if (event.button() == 0 && this.statusBarsComponent != null) {
-            if (event.x() >= this.componentX && event.x() <= this.componentX + this.statusBarsComponent.getWidth() &&
-                    event.y() >= this.componentY && event.y() <= this.componentY + this.statusBarsComponent.getHeight()) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && this.statusBarsComponent != null) {
+            if (mouseX >= this.componentX && mouseX <= this.componentX + this.statusBarsComponent.getWidth() &&
+                    mouseY >= this.componentY && mouseY <= this.componentY + this.statusBarsComponent.getHeight()) {
                 this.isDragging = true;
-                this.dragOffsetX = (int) event.x() - this.componentX;
-                this.dragOffsetY = (int) event.y() - this.componentY;
+                this.dragOffsetX = (int) mouseX - this.componentX;
+                this.dragOffsetY = (int) mouseY - this.componentY;
                 return true;
             }
         }
-        return super.mouseClicked(event, bl);
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean mouseDragged(@NotNull MouseButtonEvent event, double d, double e) {
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.isDragging && this.statusBarsComponent != null) {
-            int newX = (int) event.x() - this.dragOffsetX;
-            int newY = (int) event.y() - this.dragOffsetY;
+            int newX = (int) mouseX - this.dragOffsetX;
+            int newY = (int) mouseY - this.dragOffsetY;
 
             // Snapping Logic
             int windowCenterX = this.width / 2;
@@ -203,11 +202,11 @@ public class HudEditorScreen extends Screen {
             this.componentY = newY;
             return true;
         }
-        return super.mouseDragged(event, d, e);
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(@NotNull MouseButtonEvent mouseButtonEvent) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.isDragging) {
             this.isDragging = false;
             this.snappedX = false;
@@ -215,7 +214,7 @@ public class HudEditorScreen extends Screen {
             savePosition();
             return true;
         }
-        return super.mouseReleased(mouseButtonEvent);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     private void savePosition() {
