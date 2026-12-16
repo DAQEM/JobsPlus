@@ -1,4 +1,10 @@
 {
+    "jobsplus.gui.title.jobs": "Jobs",
+    "jobsplus.gui.title.powerups": "Power-ups",
+    "jobsplus.gui.jobs.tab.experience": "Experience",
+    "jobsplus.gui.jobs.tab.recipes": "Recipes",
+    "jobsplus.gui.jobs.tab.leaderboard": "Leaderboard",
+    "jobsplus.gui.jobs.toggle_job_status_bar": "Toggle job status bar",
     "jobsplus.gui.jobs.job_selection": "Jobs",
     "jobsplus.gui.jobs.powerups": "Power-ups",
     "jobsplus.gui.jobs.level": "Level: %s",
