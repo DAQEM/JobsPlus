@@ -52,7 +52,7 @@ public class RecipesScrollContentComponent extends EmptyComponent {
         for (DisplayEntry displayEntry : displayEntries) {
             ItemStack stack = ItemStack.EMPTY;
             for (ItemStack uniqueItemStack : uniqueEntries.keySet()) {
-                if (ItemStack.isSameItemSameComponents(displayEntry.stack(), uniqueItemStack)) {
+                if (ItemStack.isSameItemSameTags(displayEntry.stack(), uniqueItemStack)) {
                     stack = uniqueItemStack;
                     break;
                 }
@@ -91,7 +91,7 @@ public class RecipesScrollContentComponent extends EmptyComponent {
                         return Stream.of(new DisplayEntry(itemCondition.getItemStack(), requiredLevel, itemRestriction.getRestrictionTypes()));
                     } else if (condition instanceof ItemsCondition itemsCondition) {
                         List<DisplayEntry> entries = new ArrayList<>();
-                        for (ItemStack item : itemsCondition.getItemStacks(player.registryAccess())) {
+                        for (ItemStack item : itemsCondition.getItemStacks(player.level().registryAccess())) {
                             entries.add(new DisplayEntry(item, requiredLevel, itemRestriction.getRestrictionTypes()));
                         }
                         return entries.stream();

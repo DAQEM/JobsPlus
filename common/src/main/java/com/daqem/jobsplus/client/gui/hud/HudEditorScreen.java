@@ -115,7 +115,8 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        // Draws the background
+        // Minecraft 1.20.1 leaves drawing the background to the screen
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         // Draw alignment grid

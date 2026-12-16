@@ -13,7 +13,7 @@ import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 public class JobExpReward extends AbstractReward {
@@ -80,7 +80,7 @@ public class JobExpReward extends AbstractReward {
         }
 
         @Override
-        public JobExpReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public JobExpReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new JobExpReward(
                     chance,
                     priority,
@@ -90,7 +90,7 @@ public class JobExpReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, JobExpReward type) {
+        public void toNetwork(FriendlyByteBuf buf, JobExpReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.min, buf);
             INumberProviderSerializer.toNetwork(type.max, buf);

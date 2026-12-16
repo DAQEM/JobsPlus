@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.integration.arc.holder.holders.powerup;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.arc.api.action.holder.AbstractActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderSerializer;
 import com.daqem.arc.api.action.holder.IActionHolderType;
@@ -8,7 +9,7 @@ import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.integration.arc.holder.type.JobsPlusActionHolderType;
 import com.daqem.jobsplus.player.job.powerup.PowerupType;
 import com.google.gson.*;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -105,7 +106,7 @@ public class PowerupInstance extends AbstractActionHolder {
             return new PowerupInstance(
                     resourceLocation,
                     getIdentifier(jsonObject, "job"),
-                    parentLocation == null ? null : ResourceLocation.parse(parentLocation),
+                    parentLocation == null ? null : new ResourceLocation(parentLocation),
                     getItemStack(jsonObject, "icon"),
                     GsonHelper.getAsInt(jsonObject, "price"),
                     GsonHelper.getAsInt(jsonObject, "required_level"),
@@ -114,12 +115,12 @@ public class PowerupInstance extends AbstractActionHolder {
         }
 
         @Override
-        public PowerupInstance fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
+        public PowerupInstance fromNetwork(FriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
             return new PowerupInstance(
                     friendlyByteBuf.readResourceLocation(),
                     friendlyByteBuf.readResourceLocation(),
                     friendlyByteBuf.readBoolean() ? friendlyByteBuf.readResourceLocation() : null,
-                    ItemStack.STREAM_CODEC.decode(friendlyByteBuf),
+                    KnotStreamCodecs.ITEM_STACK.decode(friendlyByteBuf),
                     friendlyByteBuf.readInt(),
                     friendlyByteBuf.readInt(),
                     friendlyByteBuf.readEnum(PowerupType.class)
@@ -127,14 +128,14 @@ public class PowerupInstance extends AbstractActionHolder {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, PowerupInstance powerupInstance) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, PowerupInstance powerupInstance) {
             friendlyByteBuf.writeResourceLocation(powerupInstance.getIdentifier());
             friendlyByteBuf.writeResourceLocation(powerupInstance.getJobLocation());
             friendlyByteBuf.writeBoolean(powerupInstance.getParentLocation() != null);
             if (powerupInstance.getParentLocation() != null) {
                 friendlyByteBuf.writeResourceLocation(powerupInstance.getParentLocation());
             }
-            ItemStack.STREAM_CODEC.encode(friendlyByteBuf, powerupInstance.getIcon());
+            KnotStreamCodecs.ITEM_STACK.encode(friendlyByteBuf, powerupInstance.getIcon());
             // The raw price, as the client applies the synced price multiplier itself in getPrice()
             friendlyByteBuf.writeInt(powerupInstance.price);
             friendlyByteBuf.writeInt(powerupInstance.getRequiredLevel());

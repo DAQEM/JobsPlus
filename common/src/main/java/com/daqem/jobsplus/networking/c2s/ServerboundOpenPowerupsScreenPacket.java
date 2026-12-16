@@ -1,13 +1,14 @@
 package com.daqem.jobsplus.networking.c2s;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.networking.s2c.ClientboundOpenPowerupsScreenPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.knot.Knot;
 import com.daqem.knot.networking.ServerboundContext;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,8 +18,8 @@ public record ServerboundOpenPowerupsScreenPacket(ResourceLocation jobLocation) 
 
     public static final Type<@NotNull ServerboundOpenPowerupsScreenPacket> TYPE = new Type<>(JobsPlus.API.getId("serverbound_open_powerups_screen_packet"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundOpenPowerupsScreenPacket> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, ServerboundOpenPowerupsScreenPacket> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.RESOURCE_LOCATION,
             ServerboundOpenPowerupsScreenPacket::jobLocation,
             ServerboundOpenPowerupsScreenPacket::new
     );

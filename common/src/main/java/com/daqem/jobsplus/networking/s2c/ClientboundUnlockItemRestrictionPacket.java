@@ -1,9 +1,10 @@
 package com.daqem.jobsplus.networking.s2c;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.jobsplus.JobsPlus;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,8 +13,8 @@ public record ClientboundUnlockItemRestrictionPacket(
 
     public static final Type<@NotNull ClientboundUnlockItemRestrictionPacket> TYPE = new Type<>(JobsPlus.API.getId("clientbound_unlock_item_restriction_packet"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUnlockItemRestrictionPacket> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, ClientboundUnlockItemRestrictionPacket> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.RESOURCE_LOCATION,
             ClientboundUnlockItemRestrictionPacket::itemRestrictionLocation,
             ClientboundUnlockItemRestrictionPacket::new
     );

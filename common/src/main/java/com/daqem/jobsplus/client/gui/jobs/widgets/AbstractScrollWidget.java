@@ -5,6 +5,7 @@ import com.daqem.uilib.gui.widget.ScrollContainerWidget;
 import com.daqem.uilib.util.GuiSprites;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.util.Mth;
 
 public abstract class AbstractScrollWidget extends ScrollContainerWidget {
 
@@ -41,7 +42,7 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
     public int scrollBarY() {
         int availableHeight = this.height - this.scrollerHeight() - 8;
         int baseY = (int)(this.scrollAmount() * availableHeight / this.maxScrollAmount()) + this.getY() + 4;
-        return Math.clamp(baseY, this.getY() + 4, this.getBottom() - this.scrollerHeight() - 4);
+        return Mth.clamp(baseY, this.getY() + 4, this.getBottom() - this.scrollerHeight() - 4);
     }
 
     @Override
@@ -62,7 +63,7 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
                     guiGraphics,
                     JobsPlus.API.getId("jobs/scroll_handle"),
                     scrollBarX,
-                    Math.clamp(
+                    Mth.clamp(
                             scrollBarY,
                             this.getY() + 4,
                             this.getBottom() - scrollerHeight - 4

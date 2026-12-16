@@ -29,7 +29,7 @@ import java.util.List;
 public class EventItemTooltip {
 
     public static void registerEvent() {
-        Knot.Events.Client.TOOLTIP_GATHER_COMPONENTS.register((stack, context, flag, lines) -> {
+        Knot.Events.Client.TOOLTIP_GATHER_COMPONENTS.register((stack, player, flag, lines) -> {
             if (!JobsPlusClientConfig.showJobRestrictionTooltip.get()) {
                 return;
             }

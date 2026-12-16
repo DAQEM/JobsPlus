@@ -6,7 +6,7 @@ import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.WidgetSprites;
+import com.daqem.uilib.gui.widget.WidgetSprites;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

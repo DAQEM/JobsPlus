@@ -3,11 +3,6 @@
   "parent": "jobsplus:miner/pickaxe_unbreaking_ii",
   "icon": {
     "id": "minecraft:diamond_pickaxe",
-    "components": {
-      "minecraft:max_stack_size": 3,
-      "!minecraft:max_damage": {},
-      "!minecraft:damage": {}
-    },
     "count": 3
   },
   "price": 10,

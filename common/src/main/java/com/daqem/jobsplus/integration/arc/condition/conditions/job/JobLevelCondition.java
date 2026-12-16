@@ -14,7 +14,7 @@ import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -35,7 +35,7 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
     @Override
     public boolean isMet(ActionData actionData) {
         JobInstance jobInstance;
-        if (!jobLocation.equals(ResourceLocation.parse(EMPTY_JOB_LOCATION))) {
+        if (!jobLocation.equals(new ResourceLocation(EMPTY_JOB_LOCATION))) {
             jobInstance = JobInstance.of(jobLocation);
         } else if (actionData.getSourceActionHolder() instanceof JobInstance jobInstance2) {
             jobInstance = jobInstance2;
@@ -83,18 +83,18 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
         public JobLevelCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new JobLevelCondition(
                     inverted,
-                    ResourceLocation.parse(GsonHelper.getAsString(jsonObject, "job", EMPTY_JOB_LOCATION)),
+                    new ResourceLocation(GsonHelper.getAsString(jsonObject, "job", EMPTY_JOB_LOCATION)),
                     getNumberProvider(jsonObject, "level", new ConstantNumberProvider(0.0))
             );
         }
 
         @Override
-        public JobLevelCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public JobLevelCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new JobLevelCondition(inverted, buf.readResourceLocation(), INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, JobLevelCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, JobLevelCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             buf.writeResourceLocation(type.jobLocation);
             INumberProviderSerializer.toNetwork(type.level, buf);

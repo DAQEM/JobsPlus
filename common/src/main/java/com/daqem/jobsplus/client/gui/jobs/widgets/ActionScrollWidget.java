@@ -17,7 +17,7 @@ public class ActionScrollWidget extends AbstractScrollWidget {
     protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         if (!getComponents().isEmpty()) {
-            IComponent firstComponent = getComponents().getFirst();
+            IComponent firstComponent = getComponents().get(0);
             if (firstComponent.getHeight() > getHeight() && scrollAmount() < maxScrollAmount()) {
                 guiGraphics.fillGradient(
                         this.getX(), this.getY() + getHeight() - 8, this.getX() + firstComponent.getWidth(), this.getY() + this.getHeight(),

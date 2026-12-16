@@ -3,10 +3,8 @@
   "parent": "jobsplus:alchemist/harmful_potion_immunity_i",
   "icon": {
     "id": "minecraft:potion",
-    "components": {
-      "minecraft:potion_contents": {
-        "potion": "minecraft:swiftness"
-      }
+    "tag": {
+      "Potion": "minecraft:swiftness"
     }
   },
   "price": 10,

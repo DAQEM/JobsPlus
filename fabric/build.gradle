@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'fabric-loom'
 }
 
 dependencies {
@@ -22,6 +22,7 @@ dependencies {
 apply from: rootProject.file("gradle/scripts/publishing.gradle")
 apply from: rootProject.file("gradle/scripts/maven-publishing.gradle")
 
+// Loom only looks for mixin configs in the resources of this source set when it adds the refmap.
 sourceSets {
     main {
         resources {

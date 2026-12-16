@@ -4,8 +4,8 @@ import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance
 import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 public class Powerup {
@@ -16,8 +16,8 @@ public class Powerup {
 
     ).apply(instance, Powerup::new));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, Powerup> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, Powerup> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.RESOURCE_LOCATION,
             powerup -> powerup.getPowerupInstance().getIdentifier(),
             KnotStreamCodecs.enumCodec(PowerupState.class),
             Powerup::getState,

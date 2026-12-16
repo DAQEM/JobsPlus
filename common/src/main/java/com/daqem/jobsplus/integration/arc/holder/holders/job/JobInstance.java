@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.integration.arc.holder.holders.job;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.arc.api.action.holder.AbstractActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderSerializer;
 import com.daqem.arc.api.action.holder.IActionHolderType;
@@ -12,7 +13,7 @@ import com.daqem.jobsplus.integration.arc.condition.conditions.job.IJobCondition
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
 import com.daqem.jobsplus.integration.arc.holder.type.JobsPlusActionHolderType;
 import com.google.gson.*;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -127,20 +128,20 @@ public class JobInstance extends AbstractActionHolder {
                     getItemStack(jsonObject, "icon"));
         }
 
-        public JobInstance fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
+        public JobInstance fromNetwork(FriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
             return new JobInstance(
                     friendlyByteBuf.readResourceLocation(),
                     friendlyByteBuf.readDouble(),
                     friendlyByteBuf.readUtf(),
-                    ItemStack.STREAM_CODEC.decode(friendlyByteBuf)
+                    KnotStreamCodecs.ITEM_STACK.decode(friendlyByteBuf)
             );
         }
 
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, JobInstance jobInstance) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, JobInstance jobInstance) {
             friendlyByteBuf.writeResourceLocation(jobInstance.location);
             friendlyByteBuf.writeDouble(jobInstance.price);
             friendlyByteBuf.writeUtf(jobInstance.color);
-            ItemStack.STREAM_CODEC.encode(friendlyByteBuf, jobInstance.icon);
+            KnotStreamCodecs.ITEM_STACK.encode(friendlyByteBuf, jobInstance.icon);
             IActionHolderSerializer.super.toNetwork(friendlyByteBuf, jobInstance);
         }
     }

@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.player.job;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.jobsplus.JobsPlus;
@@ -21,16 +22,16 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.util.Mth;
 
 public class Job {
 
@@ -81,7 +82,7 @@ public class Job {
 
     public void setLevel(int level) {
         int oldLevel = this.level;
-        this.level = Math.clamp(level, 0, JobsPlusConfig.maxLevel.get());
+        this.level = Mth.clamp(level, 0, JobsPlusConfig.maxLevel.get());
 
         if (oldLevel != this.level) {
             markStatsDirty();
@@ -255,8 +256,8 @@ public class Job {
                 Codec.list(Powerup.CODEC).fieldOf("powerups").forGetter(job -> job.getPowerupManager().getAllPowerups())
         ).apply(instance, (jobInstanceLocation, level, experience, powerups) -> new Job(null, jobInstanceLocation, level, experience, new ArrayList<>(powerups))));
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, Job> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC,
+        public static final StreamCodec<FriendlyByteBuf, Job> STREAM_CODEC = StreamCodec.composite(
+                KnotStreamCodecs.RESOURCE_LOCATION,
                 job -> job.getJobInstance().getIdentifier(),
                 ByteBufCodecs.INT,
                 Job::getLevel,

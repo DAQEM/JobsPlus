@@ -5,6 +5,7 @@ import com.daqem.jobsplus.client.gui.confimation.ConfirmationScreenState;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 
 public class ConfirmationTextComponent extends SpriteComponent {
 
@@ -16,7 +17,7 @@ public class ConfirmationTextComponent extends SpriteComponent {
 
         int maxWidth = 200;
         int minWidth = 103;
-        int textWidth = Math.clamp(Minecraft.getInstance().font.width(state.getMessage()), minWidth, maxWidth);
+        int textWidth = Mth.clamp(Minecraft.getInstance().font.width(state.getMessage()), minWidth, maxWidth);
         MultiLineTextComponent textComponent = new MultiLineTextComponent(borderHorizontal, borderVertical, textWidth, state.getMessage(), 0xFFEAF0FF);
 
         this.setWidth(Math.max(textComponent.getWidth(), minWidth) + borderHorizontal * 2);

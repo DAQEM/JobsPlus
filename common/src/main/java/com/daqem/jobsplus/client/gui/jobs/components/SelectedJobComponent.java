@@ -66,7 +66,7 @@ public class SelectedJobComponent extends EmptyComponent {
             if (level < JobsPlusConfig.maxLevel.get()) {
                 guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.experience", JobsPlus.formatExp(selectedJob.getExperience()), JobsPlus.formatExp(selectedJob.getExperienceForNextLevel())), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
             } else {
-                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_level").withColor(jobInstance.getColorDecimal() | 0xFF000000), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
+                guiGraphics.drawString(Minecraft.getInstance().font, JobsPlus.API.translatable("gui.jobs.max_level").withStyle(style -> style.withColor(jobInstance.getColorDecimal() | 0xFF000000)), 0, Minecraft.getInstance().font.lineHeight, 0xFF1E1410, false);
             }
             guiGraphics.pose().popPose();
 

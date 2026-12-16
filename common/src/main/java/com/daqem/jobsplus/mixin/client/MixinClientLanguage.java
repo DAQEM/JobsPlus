@@ -20,8 +20,6 @@ public class MixinClientLanguage {
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/google/common/collect/ImmutableMap;copyOf(Ljava/util/Map;)Lcom/google/common/collect/ImmutableMap;",
-                    // NeoForge copies a second map right after this one
-                    ordinal = 0,
                     remap = false
             ),
             locals = LocalCapture.CAPTURE_FAILHARD

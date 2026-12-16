@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Implemented on {@link net.minecraft.client.multiplayer.ClientPacketListener}. Minecraft 1.21.1 forgets players as
+ * Implemented on {@link net.minecraft.client.multiplayer.ClientPacketListener}. Minecraft 1.20.1 forgets players as
  * soon as they leave, the leaderboard still needs their skin afterwards.
  */
 public interface SeenPlayersHolder {

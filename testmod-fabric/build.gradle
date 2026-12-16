@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-common'
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'fabric-loom'
 }
 
 configurations {
@@ -43,14 +43,6 @@ tasks.named('compileJava', JavaCompile) {
 processResources {
     dependsOn(configurations.testCommonResources)
     from(configurations.testCommonResources)
-}
-
-sourceSets {
-    main {
-        resources {
-            srcDir project(':common').file('src/main/resources')
-        }
-    }
 }
 
 loom {

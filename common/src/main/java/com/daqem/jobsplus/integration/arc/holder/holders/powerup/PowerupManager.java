@@ -48,7 +48,7 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
         Map<ResourceLocation, Resource> resourceMap = resourceManager.listResources("jobsplus/powerups", (resourceLocation) ->
                         resourceLocation.getPath().endsWith(".json")).entrySet().stream()
                 .collect(Collectors.toMap(entry ->
-                                ResourceLocation.fromNamespaceAndPath(
+                                new ResourceLocation(
                                         entry.getKey().getNamespace(),
                                         entry.getKey().getPath()
                                                 .substring(0, entry.getKey().getPath().length() - ".json".length())
@@ -90,7 +90,7 @@ public class PowerupManager extends SimplePreparableReloadListener<List<IActionH
                                     namespace = JobsPlus.MOD_ID;
                                     resourcePath = relativePath;
                                 }
-                                ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, resourcePath);
+                                ResourceLocation location = new ResourceLocation(namespace, resourcePath);
                                 map.put(location, jsonElement);
                             } catch (Exception e) {
                                 JobsPlus.API.LOGGER.error("Parsing error loading powerup from config {}", path, e);

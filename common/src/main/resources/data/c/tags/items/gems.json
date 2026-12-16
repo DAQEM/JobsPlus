@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:amethyst_shard",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:lapis_lazuli",
+    {
+      "id": "#forge:gems",
+      "required": false
+    }
+  ]
+}

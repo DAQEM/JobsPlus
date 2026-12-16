@@ -7,6 +7,7 @@ import com.daqem.knot.Knot;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.stream.Collectors;
@@ -63,10 +64,10 @@ public class JobsPlusCommand {
                             if (serverPlayer != null) {
                                 serverPlayer.getAttributes().getSyncableAttributes().forEach(attribute -> {
                                     serverPlayer.sendSystemMessage(JobsPlus.API.literal(
-                                            attribute.getAttribute().getRegisteredName() + ": " + attribute.getValue()
+                                            BuiltInRegistries.ATTRIBUTE.getKey(attribute.getAttribute()) + ": " + attribute.getValue()
                                     ));
                                     attribute.getModifiers().forEach(attributeModifier -> serverPlayer.sendSystemMessage(JobsPlus.API.literal(
-                                            attributeModifier.id() + ": " + attributeModifier.amount()
+                                            attributeModifier.getName() + ": " + attributeModifier.getAmount()
                                     )));
                                     serverPlayer.sendSystemMessage(JobsPlus.API.literal(" "));
                                 });

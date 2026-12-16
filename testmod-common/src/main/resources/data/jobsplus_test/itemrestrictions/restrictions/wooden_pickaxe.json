@@ -13,7 +13,7 @@
   "conditions": [
     {
       "type": "arc:item",
-      "check_components": false,
+      "check_components": "none",
       "item": {
         "id": "minecraft:wooden_pickaxe"
       }

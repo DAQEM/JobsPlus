@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.networking.c2s;
 
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -10,7 +11,6 @@ import java.util.UUID;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.knot.Knot;
 import com.daqem.knot.networking.ServerboundContext;
-import net.minecraft.core.UUIDUtil;
 import org.jetbrains.annotations.NotNull;
 
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
@@ -20,9 +20,9 @@ import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.LeaderboardPlayer;
 import com.daqem.jobsplus.player.job.Job;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -30,8 +30,8 @@ public record ServerboundRequestPlayerJobsPacket(UUID playerUUID) implements Cus
 
     public static final Type<@NotNull ServerboundRequestPlayerJobsPacket> TYPE = new Type<>(JobsPlus.API.getId("serverbound_request_player_jobs_packet"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundRequestPlayerJobsPacket> STREAM_CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, ServerboundRequestPlayerJobsPacket> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.UUID,
             ServerboundRequestPlayerJobsPacket::playerUUID,
             ServerboundRequestPlayerJobsPacket::new
     );
