@@ -12,11 +12,12 @@ import com.daqem.uilib.util.GuiSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.gui.components.WidgetSprites;
+import com.daqem.uilib.gui.widget.WidgetSprites;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+import net.minecraft.util.Mth;
 
 public class LeaderboardItemWidget extends CustomButtonWidget {
 
@@ -53,9 +54,9 @@ public class LeaderboardItemWidget extends CustomButtonWidget {
 
         ResourceLocation skinLocation;
         if (playerInfo != null) {
-            skinLocation = playerInfo.getSkin().texture();
+            skinLocation = playerInfo.getSkinLocation();
         } else {
-            skinLocation = DefaultPlayerSkin.get(player.getUuid()).texture();
+            skinLocation = DefaultPlayerSkin.getDefaultSkin(player.getUuid());
         }
 
         int headX = this.getX() + 4;
@@ -75,7 +76,7 @@ public class LeaderboardItemWidget extends CustomButtonWidget {
 
         GuiSprites.blit(guiGraphics, JobsPlus.API.getId("jobs/exp_bar"), getX() + 20, getY() + 13, 76, 3);
         double expPercentage = player.getExperience() / Job.getExperienceToLevelUp(player.getLevel()) * 100;
-        int expWidth = (int) Math.clamp(expPercentage / 100 * 75, 1, 75);
+        int expWidth = (int) Mth.clamp(expPercentage / 100 * 75, 1, 75);
         guiGraphics.fill(getX() + 21, getY() + 14, getX() + 21 + expWidth, getY() + 15, jobInstance.getColorDecimal() | 0xFF000000);
     }
 

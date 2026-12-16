@@ -4,6 +4,22 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0-PR1] - 2026-12-16
+
+Minecraft 1.20.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Added unit tests that load every job, power-up, and action of the data pack, check the items, tags, and other ids in it, send the jobs and power-ups through a packet, and save and load the data of players and the leaderboard.
+
+### Changed
+- Backported Jobs+ `9.2.0-PR2` and `testmod` from Minecraft 1.21.1 to Minecraft 1.20.1 across Fabric and Forge (Java 17, Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Forge `47.4.29`, Parchment `2023.09.03`, Fabric Loom `1.10.5`, ModDevGradle `2.0.150`, Gradle `8.14.9`). All jobs, power-ups, commands, screens, toasts, and the HUD editor of 9.2.0-PR2 are kept.
+- Forge replaces NeoForge: `jobsplus-forge` takes the place of `jobsplus-neoforge`, and the `com.daqem.jobsplus.neoforge` package is now `com.daqem.jobsplus.forge`.
+- Updated upstream DAQEM library dependencies to Knot `2.0.0-PR2`, UILib `2.0.0-PR1`, YAMLConfig `2.0.0-PR1`, Arc `2.0.0-PR1`, and Item Restrictions `2.0.0-PR1`.
+- **Datapacks:** Minecraft 1.20.1 has no item components, so the `icon` of a job or power-up has a `tag` instead of `components`, such as `"tag": {"Potion": "minecraft:poison"}`. A `count` above the stack size of the item needs nothing else.
+- **Datapacks:** Fabric and Forge have different common item tags on Minecraft 1.20.1. Jobs+ adds `#c:armors`, `#c:gems`, `#c:ingots`, `#c:tools`, and `#c:tools/bow` on both loaders. They contain the vanilla items, including the turtle helmet, and the items that other mods add to the matching `forge` tags.
+- The Smith still gets no experience for smelting bricks and nether bricks, which Forge counts as ingots.
+- **Breaking for addons:** packets and serializers use `FriendlyByteBuf` instead of `RegistryFriendlyByteBuf`, and the `StreamCodec` and `ByteBufCodecs` of Knot.
+
 ## [9.2.0-PR2] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

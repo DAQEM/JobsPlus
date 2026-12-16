@@ -3,7 +3,6 @@ package com.daqem.jobsplus.player;
 import java.util.List;
 
 import com.daqem.jobsplus.player.job.Job;
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

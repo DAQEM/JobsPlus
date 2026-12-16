@@ -9,7 +9,7 @@ import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.daqem.uilib.util.GuiSprites;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.WidgetSprites;
+import com.daqem.uilib.gui.widget.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 

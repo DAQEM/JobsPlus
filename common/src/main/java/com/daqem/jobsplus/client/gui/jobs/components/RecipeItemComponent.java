@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +42,7 @@ public class RecipeItemComponent extends SpriteComponent {
 
         //add item tooltip info to the end of the tooltip
         Minecraft minecraft = Minecraft.getInstance();
-        List<Component> itemTooltips = itemStack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.NORMAL);
+        List<Component> itemTooltips = itemStack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL);
         this.tooltip.addAll(itemTooltips);
 
         ItemComponent iconComponent = new ItemComponent(4, 4, itemStack.copyWithCount(requiredLevel), true);
@@ -85,7 +84,7 @@ public class RecipeItemComponent extends SpriteComponent {
     @Override
     public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
-        if (this.getRectangle().containsPoint(mouseX, mouseY)) {
+        if (GuiTooltips.containsPoint(this.getRectangle(), mouseX, mouseY)) {
             GuiTooltips.setForNextRenderPass(this.tooltip);
         }
     }

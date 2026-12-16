@@ -12,7 +12,7 @@ import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -72,14 +72,14 @@ public class PowerupNotActiveCondition extends AbstractCondition {
         }
 
         @Override
-        public PowerupNotActiveCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public PowerupNotActiveCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new PowerupNotActiveCondition(
                     inverted,
                     friendlyByteBuf.readResourceLocation());
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, PowerupNotActiveCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, PowerupNotActiveCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeResourceLocation(type.powerupThatShouldNotBeActiveLocation);
         }

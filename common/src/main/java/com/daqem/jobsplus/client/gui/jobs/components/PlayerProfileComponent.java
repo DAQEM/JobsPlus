@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.gui.components.WidgetSprites;
+import com.daqem.uilib.gui.widget.WidgetSprites;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
@@ -33,12 +33,7 @@ public class PlayerProfileComponent extends AbstractComponent {
         this.cachedUUID = null;
         this.state = state;
 
-        CustomButtonWidget closeButton = new CustomButtonWidget(-2, 27, 20, 16, JobsPlus.API.translatable("gui.jobs.back"), new WidgetSprites(JobsPlus.API.getId("jobs/player_back"), JobsPlus.API.getId("jobs/player_back_hovered")), button -> state.stopViewingPlayer()) {
-            @Override
-            public void renderString(@NotNull GuiGraphics guiGraphics, @NotNull Font font, int color) {
-            }
-        };
-        this.addWidget(closeButton);
+        this.addWidget(new BackButtonWidget(state));
     }
 
     @Override
@@ -61,9 +56,9 @@ public class PlayerProfileComponent extends AbstractComponent {
 
             ResourceLocation skinLocation;
             if (playerInfo != null) {
-                skinLocation = playerInfo.getSkin().texture();
+                skinLocation = playerInfo.getSkinLocation();
             } else {
-                skinLocation = DefaultPlayerSkin.get(viewingPlayer.getUuid()).texture();
+                skinLocation = DefaultPlayerSkin.getDefaultSkin(viewingPlayer.getUuid());
             }
 
             PlayerFaceRenderer.draw(guiGraphics, skinLocation, getTotalX() + 21, getTotalY() + 20, 24, true, false);
@@ -74,6 +69,17 @@ public class PlayerProfileComponent extends AbstractComponent {
             boolean isOnline = minecraft.getConnection() != null && minecraft.getConnection().getOnlinePlayers().stream().anyMatch(player -> player.getProfile().getId().equals(viewingPlayer.getUuid()));
             TruncatedTextComponent statusComponent = new TruncatedTextComponent(getTotalX() + 48, getTotalY() + 20 + 9 + 2, getWidth() - 48, JobsPlus.API.literal(isOnline ? "Online" : "Offline"), isOnline ? 0xFF55AA55 : 0xFFAA5555);
             statusComponent.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
+        }
+    }
+
+    private static class BackButtonWidget extends CustomButtonWidget {
+
+        private BackButtonWidget(JobsScreenState state) {
+            super(-2, 27, 20, 16, JobsPlus.API.translatable("gui.jobs.back"), new WidgetSprites(JobsPlus.API.getId("jobs/player_back"), JobsPlus.API.getId("jobs/player_back_hovered")), button -> state.stopViewingPlayer());
+        }
+
+        @Override
+        public void renderString(@NotNull GuiGraphics guiGraphics, @NotNull Font font, int color) {
         }
     }
 }

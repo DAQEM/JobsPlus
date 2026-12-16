@@ -6,13 +6,12 @@ import com.mojang.serialization.Dynamic;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.daqem.knot.api.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 
 public class LeaderboardPlayer {
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, LeaderboardPlayer> STREAM_CODEC = StreamCodec.of(
+    public static final StreamCodec<FriendlyByteBuf, LeaderboardPlayer> STREAM_CODEC = StreamCodec.of(
             (buf, player) -> player.toNetwork(buf),
             LeaderboardPlayer::fromNetwork
     );
@@ -95,9 +94,9 @@ public class LeaderboardPlayer {
 
     public static <T> LeaderboardPlayer deserialize(Dynamic<T> dynamic) {
         return new LeaderboardPlayer(
-                dynamic.get("uuid").asString().map(UUID::fromString).getOrThrow(),
-                dynamic.get("job").asString().map(ResourceLocation::parse).getOrThrow(),
-                dynamic.get("name").asString().getOrThrow(),
+                dynamic.get("uuid").asString().map(UUID::fromString).result().orElseThrow(),
+                dynamic.get("job").asString().map(ResourceLocation::new).result().orElseThrow(),
+                dynamic.get("name").asString().result().orElseThrow(),
                 dynamic.get("level").asInt(0),
                 dynamic.get("experience").asDouble(0)
         );

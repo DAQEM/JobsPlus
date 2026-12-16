@@ -9,12 +9,12 @@ import net.minecraft.client.Minecraft;
 public class TestModClient {
 
     public static void init() {
-        EventsService.Client.HUD_RENDER.register((graphics, deltaTracker) -> {
+        EventsService.Client.HUD_RENDER.register((graphics, partialTick) -> {
             if (Minecraft.getInstance().player instanceof JobsPlayer jobsPlayer) {
                 TextComponent debugText = new TextComponent(
                         0, 0, JobsPlus.API.literal("Jobs: " + jobsPlayer.jobsplus$getJobs().size() + ", Power-ups: " + jobsPlayer.jobsplus$getJobs().stream().mapToLong(job -> job.getPowerupManager().getAllActivePowerups().size()).sum() + "/" + jobsPlayer.jobsplus$getJobs().stream().mapToLong(job -> job.getPowerupManager().getAllPowerups().size()).sum())
                 );
-                debugText.extractRenderState(graphics, 0, 0, deltaTracker.getGameTimeDeltaPartialTick(false), graphics.guiWidth(), graphics.guiHeight());
+                debugText.extractRenderState(graphics, 0, 0, partialTick, graphics.guiWidth(), graphics.guiHeight());
             }
         });
     }

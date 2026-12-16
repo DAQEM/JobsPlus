@@ -8,7 +8,8 @@ import com.daqem.uilib.gui.widget.CustomButtonWidget;
 import com.daqem.uilib.util.GuiSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.WidgetSprites;
+import com.daqem.uilib.gui.widget.WidgetSprites;
+import net.minecraft.util.Mth;
 
 public class JobSelectionItemWidget extends CustomButtonWidget {
 
@@ -35,12 +36,12 @@ public class JobSelectionItemWidget extends CustomButtonWidget {
         guiGraphics.pose().scale(0.75f, 0.75f, 1.0f);
         guiGraphics.renderFakeItem(this.job.getJobInstance().getIconItem(), 0, 0);
         guiGraphics.pose().popPose();
-        guiGraphics.drawString(minecraft.font, this.getMessage().copy().withColor(this.job.getJobInstance().getColorDecimal()), this.getX() + 20, this.getY() + (this.job.getLevel() > 0 ? 4 : 5), 0xFF1E1410, false);
+        guiGraphics.drawString(minecraft.font, this.getMessage().copy().withStyle(style -> style.withColor(this.job.getJobInstance().getColorDecimal())), this.getX() + 20, this.getY() + (this.job.getLevel() > 0 ? 4 : 5), 0xFF1E1410, false);
         if (this.job.getLevel() > 0) {
             guiGraphics.drawString(minecraft.font, JobsPlus.API.literal(this.job.getLevel() + ""), this.getX() + this.getWidth() - 2 - minecraft.font.width(this.job.getLevel() + ""), this.getY() + 4, 0xFFD8BF96, false);
             GuiSprites.blit(guiGraphics, JobsPlus.API.getId("jobs/exp_bar"), getX() + 20, getY() + 13, 76, 3);
             double expPercentage = this.job.getExperiencePercentage();
-            int expWidth = (int) Math.clamp(expPercentage / 100 * 75, 1, 75);
+            int expWidth = (int) Mth.clamp(expPercentage / 100 * 75, 1, 75);
             guiGraphics.fill(getX() + 21, getY() + 14, getX() + 21 + expWidth, getY() + 15, job.getJobInstance().getColorDecimal() | 0xFF000000);
         }
     }

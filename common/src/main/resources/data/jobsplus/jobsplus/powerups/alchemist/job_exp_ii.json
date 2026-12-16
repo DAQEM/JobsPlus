@@ -3,11 +3,6 @@
   "parent": "jobsplus:alchemist/stronger_potions_iii",
   "icon": {
     "id": "minecraft:experience_bottle",
-    "components": {
-      "minecraft:max_stack_size": 2,
-      "!minecraft:max_damage": {},
-      "!minecraft:damage": {}
-    },
     "count": 2
   },
   "price": 8,

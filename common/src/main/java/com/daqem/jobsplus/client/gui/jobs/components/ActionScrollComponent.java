@@ -30,7 +30,7 @@ public class ActionScrollComponent extends EmptyComponent {
 
         this.actionScrollWidget = new ActionScrollWidget(getWidth(), getHeight());
         List<IAction> actions = this.getSortedActions(state);
-        state.setActiveAction(actions.isEmpty() ? null : actions.getFirst());
+        state.setActiveAction(actions.isEmpty() ? null : actions.get(0));
         this.cachedAction = state.getActiveAction();
 
         if (state.getActiveAction() != null) {

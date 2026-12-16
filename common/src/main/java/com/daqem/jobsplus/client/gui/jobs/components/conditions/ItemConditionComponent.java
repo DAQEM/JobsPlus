@@ -19,7 +19,7 @@ public class ItemConditionComponent extends EmptyComponent {
         for (ItemStack item : allowedItems) {
             boolean isDuplicate = false;
             for (ItemStack uniqueItem : uniqueAllowed) {
-                if (ItemStack.isSameItemSameComponents(item, uniqueItem)) {
+                if (ItemStack.isSameItemSameTags(item, uniqueItem)) {
                     isDuplicate = true;
                     break;
                 }
@@ -33,7 +33,7 @@ public class ItemConditionComponent extends EmptyComponent {
         for (ItemStack item : uniqueAllowed) {
             boolean isDenied = false;
             for (ItemStack deniedItem : deniedItems) {
-                if (ItemStack.isSameItemSameComponents(item, deniedItem)) {
+                if (ItemStack.isSameItemSameTags(item, deniedItem)) {
                     isDenied = true;
                     break;
                 }

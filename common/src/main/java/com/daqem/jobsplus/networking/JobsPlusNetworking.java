@@ -4,7 +4,7 @@ import com.daqem.jobsplus.client.networking.*;
 import com.daqem.jobsplus.networking.c2s.*;
 import com.daqem.jobsplus.networking.s2c.*;
 import com.daqem.knot.Knot;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.daqem.knot.networking.CustomPacketPayload;
 
 public interface JobsPlusNetworking {
 

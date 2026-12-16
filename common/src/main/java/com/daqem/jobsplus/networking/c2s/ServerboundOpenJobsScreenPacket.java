@@ -6,9 +6,9 @@ import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.daqem.knot.Knot;
 import com.daqem.knot.networking.ServerboundContext;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -18,7 +18,7 @@ public record ServerboundOpenJobsScreenPacket() implements CustomPacketPayload {
 
     public static final Type<@NotNull ServerboundOpenJobsScreenPacket> TYPE = new Type<>(JobsPlus.API.getId("serverbound_open_jobs_screen_packet"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundOpenJobsScreenPacket> STREAM_CODEC =
+    public static final StreamCodec<FriendlyByteBuf, ServerboundOpenJobsScreenPacket> STREAM_CODEC =
             StreamCodec.unit(new ServerboundOpenJobsScreenPacket());
 
     @Override

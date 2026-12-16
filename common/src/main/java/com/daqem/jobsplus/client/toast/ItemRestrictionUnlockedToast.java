@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ItemRestrictionUnlockedToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/recipe");
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("toast/recipe");
     private static final long DISPLAY_TIME = 5000L;
     private final List<ItemRestriction> itemRestrictions = new ArrayList<>();
     private long lastChanged;

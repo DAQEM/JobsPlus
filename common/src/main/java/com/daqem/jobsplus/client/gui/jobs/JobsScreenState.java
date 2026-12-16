@@ -58,7 +58,7 @@ public class JobsScreenState {
         this.preformingJobs = this.jobs.stream().filter(job -> job.getLevel() > 0).toList();
         this.notPreformingJobs = this.jobs.stream().filter(job -> job.getLevel() <= 0).toList();
         this.coins = coins;
-        this.selectedJob = selectedJob != null ? selectedJob : this.jobs.getFirst();
+        this.selectedJob = selectedJob != null ? selectedJob : this.jobs.get(0);
         this.selectedRightTab = selectedRightTab;
         this.activeAction = null;
     }

@@ -10,12 +10,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class EventRenderHud {
 
-    // Every vanilla HUD layer is drawn 200 further to the front, stay above all of them
-    private static final float HUD_Z = 9000.0F;
+    // Stay above the whole vanilla HUD, which goes up to z 200. Forge clips everything from z 9000
+    private static final float HUD_Z = 1000.0F;
 
     public static void registerEvent() {
         AtomicReference<JobsStatusBarsContainerComponent> component = new AtomicReference<>(null);
-        Knot.Events.Client.HUD_RENDER.register((graphics, deltaTracker) -> {
+        Knot.Events.Client.HUD_RENDER.register((graphics, partialTick) -> {
             Minecraft minecraft = Minecraft.getInstance();
             Player player = minecraft.player;
             if (player instanceof JobsPlayer jobsPlayer) {
