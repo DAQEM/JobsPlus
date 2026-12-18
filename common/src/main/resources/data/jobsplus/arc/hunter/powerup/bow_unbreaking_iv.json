@@ -14,8 +14,7 @@
     {
       "type": "arc:items",
       "items": [
-        "#forge:tools/bows",
-        "#c:bows"
+        "#c:tools/bow"
       ]
     },
     {

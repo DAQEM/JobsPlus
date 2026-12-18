@@ -1,93 +1,113 @@
 package com.daqem.jobsplus.player.job.powerup;
 
-import com.daqem.jobsplus.player.JobsPlayer;
-import com.daqem.jobsplus.player.JobsServerPlayer;
-import com.daqem.jobsplus.player.job.Job;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
+import com.daqem.jobsplus.player.JobsPlayer;
+import com.daqem.jobsplus.player.job.Job;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
 public class JobPowerupManager {
 
-    private final List<Powerup> powerups;
+    private final Job job;
+    private final Map<ResourceLocation, Powerup> powerups;
 
-    public JobPowerupManager(@NotNull List<Powerup> powerups) {
-        this.powerups = powerups;
+    public JobPowerupManager(Job job, @NotNull List<Powerup> powerupsList) {
+        this.job = job;
+        this.powerups = new HashMap<>();
+        for (Powerup powerup : powerupsList) {
+            PowerupInstance powerupInstance = powerup.getPowerupInstance();
+            if (powerupInstance != null) {
+                ResourceLocation id = powerupInstance.getIdentifier();
+                if (id != null) {
+                    this.powerups.put(id, powerup);
+                }
+            }
+        }
     }
 
     public Optional<Powerup> getPowerup(PowerupInstance powerupInstance) {
-        return powerups.stream()
-                .filter(powerup -> powerup.getPowerupInstance().getLocation().equals(powerupInstance.getLocation()))
-                .findFirst();
+        if (powerupInstance == null || powerupInstance.getIdentifier() == null) {
+            return Optional.empty();
+        }
+        return getPowerup(powerupInstance.getIdentifier());
+    }
+
+    public Optional<Powerup> getPowerup(ResourceLocation powerupLocation) {
+        if (powerupLocation == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(this.powerups.get(powerupLocation));
     }
 
     public List<Powerup> getAllPowerups() {
-        return powerups;
+        return new ArrayList<>(this.powerups.values());
     }
 
-    public boolean addPowerup(JobsPlayer player, Job job, PowerupInstance powerupInstance) {
-        return addPowerup(player, job, powerupInstance, PowerupState.ACTIVE);
+    public List<Powerup> getAllActivePowerups() {
+        List<Powerup> activePowerups = new ArrayList<>();
+        for (Powerup powerup : this.powerups.values()) {
+            if (powerup.getState() == PowerupState.ACTIVE) {
+                activePowerups.add(powerup);
+            }
+        }
+        return activePowerups;
     }
 
-    public boolean addPowerup(JobsPlayer player, Job job, PowerupInstance powerupInstance, PowerupState powerupState) {
+    public boolean addPowerup(PowerupInstance powerupInstance) {
+        return addPowerup(powerupInstance, PowerupState.ACTIVE);
+    }
+
+    public boolean addPowerup(PowerupInstance powerupInstance, PowerupState powerupState) {
         if (canAddPowerup(powerupInstance)) {
-            powerups.add(new Powerup(powerupInstance, powerupState));
-            this.sendJobUpdatePacket(job, player);
-            return true;
+            ResourceLocation id = powerupInstance.getIdentifier();
+            if (id != null) {
+                this.powerups.put(id, new Powerup(powerupInstance, powerupState));
+                this.job.markPowerupsDirty();
+                return true;
+            }
         }
         return false;
     }
 
-    private void sendJobUpdatePacket(Job job, JobsPlayer player) {
-        if (player instanceof JobsServerPlayer jobsServerPlayer) {
-            jobsServerPlayer.jobsplus$updateJob(job);
-        }
-    }
-
     public boolean canAddPowerup(PowerupInstance powerupInstance) {
+        if (powerupInstance == null || powerupInstance.getIdentifier() == null) return false;
+
+        if (this.powerups.containsKey(powerupInstance.getIdentifier())) return false;
+
         if (powerupInstance.getParent() == null) return true;
+
         return getPowerup(powerupInstance.getParent()).isPresent();
     }
 
-    public void forceAddPowerup(JobsPlayer player, Job job, PowerupInstance powerupInstance, PowerupState powerupState) {
-        powerups.add(new Powerup(powerupInstance, powerupState));
-        this.sendJobUpdatePacket(job, player);
+    public void forceAddPowerup(PowerupInstance powerupInstance, PowerupState powerupState) {
+        ResourceLocation id = powerupInstance.getIdentifier();
+        if (id != null) {
+            this.powerups.put(id, new Powerup(powerupInstance, powerupState));
+            this.job.markPowerupsDirty();
+        }
     }
 
     public void clearPowerups() {
-        powerups.clear();
+        this.powerups.clear();
+        this.job.markPowerupsDirty();
     }
 
-    public Optional<Powerup> getParent(PowerupInstance powerupInstance) {
-        PowerupInstance parentPowerupInstance = powerupInstance.getParent();
-        if (parentPowerupInstance == null) return Optional.empty();
-        return getPowerup(parentPowerupInstance);
+    public void addPowerups(List<Powerup> powerups) {
+        for (Powerup powerup : powerups) {
+            PowerupInstance powerupInstance = powerup.getPowerupInstance();
+            if (powerupInstance != null) {
+                ResourceLocation id = powerupInstance.getIdentifier();
+                if (id != null) {
+                    this.powerups.put(id, powerup);
+                }
+            }
+        }
     }
 
-    public Optional<Powerup> getParent(Powerup powerup) {
-        PowerupInstance parentPowerupInstance = powerup.getPowerupInstance().getParent();
-        if (parentPowerupInstance == null) return Optional.empty();
-        return getPowerup(parentPowerupInstance);
-    }
-
-    public List<Powerup> getChildren(PowerupInstance powerupInstance) {
-        return getChildren(powerupInstance, powerups);
-    }
-
-    public List<Powerup> getChildren(Powerup powerup) {
-        return getChildren(powerup, powerups);
-    }
-
-    public static List<Powerup> getChildren(PowerupInstance powerupInstance, List<Powerup> powerups) {
-        return powerups.stream()
-                .filter(powerup -> powerup.getPowerupInstance().getParentLocation() != null
-                        && powerup.getPowerupInstance().getParentLocation().equals(powerupInstance.getLocation()))
-                .toList();
-    }
-
-    public static List<Powerup> getChildren(Powerup powerup, List<Powerup> powerups) {
-        return getChildren(powerup.getPowerupInstance(), powerups);
+    public void togglePowerup(Powerup powerup) {
+        powerup.toggle();
+        this.job.markPowerupsDirty();
     }
 }

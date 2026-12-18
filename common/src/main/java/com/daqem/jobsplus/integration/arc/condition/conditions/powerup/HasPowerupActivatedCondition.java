@@ -1,17 +1,14 @@
 package com.daqem.jobsplus.integration.arc.condition.conditions.powerup;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.IConditionType;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
 import com.daqem.jobsplus.JobsPlus;
-import com.daqem.jobsplus.integration.arc.condition.conditions.job.HasJobCondition;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
-import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
 import com.daqem.jobsplus.player.JobsServerPlayer;
-import com.daqem.jobsplus.player.job.Job;
 import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.google.gson.JsonObject;
@@ -36,14 +33,14 @@ public class HasPowerupActivatedCondition extends AbstractCondition  {
     public boolean isMet(ActionData actionData) {
         PowerupInstance powerupInstance = PowerupInstance.of(powerupLocation);
         if (powerupInstance != null) {
-            if (powerupInstance.getLocation().equals(powerupLocation)) {
+            if (powerupInstance.getIdentifier().equals(powerupLocation)) {
                 if (actionData.getPlayer() instanceof JobsServerPlayer jobsServerPlayer) {
                     Powerup powerup = jobsServerPlayer.jobsplus$getPowerup(powerupInstance);
-                    return powerup != null && powerup.getPowerupState() == PowerupState.ACTIVE;
+                    return powerup != null && powerup.getState() == PowerupState.ACTIVE;
                 }
             }
         } else {
-            JobsPlus.LOGGER.error("Powerup " + powerupLocation + " does not exist! Trying to use it in the condition has_powerup_activated.");
+            JobsPlus.API.LOGGER.error("Powerup {} does not exist! Trying to use it in the condition has_powerup_activated.", powerupLocation);
         }
         return false;
     }
@@ -54,7 +51,7 @@ public class HasPowerupActivatedCondition extends AbstractCondition  {
         public HasPowerupActivatedCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new HasPowerupActivatedCondition(
                     inverted,
-                    getResourceLocation(jsonObject, "powerup"));
+                    getIdentifier(jsonObject, "powerup"));
         }
 
         @Override

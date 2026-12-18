@@ -1,12 +1,13 @@
 package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.data.type.JobsPlusActionDataType;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
@@ -14,7 +15,9 @@ import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
+
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
@@ -42,24 +45,33 @@ public class JobExpMultiplierReward extends AbstractReward {
             Job job = actionData.getData(JobsPlusActionDataType.ONLY_FOR_JOB);
             if (job == null) {
                 if (sourceActionHolder instanceof JobInstance jobInstance) {
-                    if (!jobInstance.getLocation().equals(jobLocation)) return new ActionResult();
+                    if (!jobInstance.getIdentifier().equals(jobLocation)) return new ActionResult();
                     job = jobsServerPlayer.jobsplus$getJob(jobInstance);
                 } else if (sourceActionHolder instanceof PowerupInstance powerupInstance) {
                     if (!powerupInstance.getJobLocation().equals(jobLocation)) return new ActionResult();
                     job = jobsServerPlayer.jobsplus$getJob(JobInstance.of(powerupInstance.getJobLocation()));
                 }
             } else {
-                if (!job.getJobInstance().getLocation().equals(jobLocation)) return new ActionResult();
+                if (!job.getJobInstance().getIdentifier().equals(jobLocation)) return new ActionResult();
             }
             if (job != null) {
-                Integer exp = actionData.getData(JobsPlusActionDataType.JOB_EXP);
+                Double exp = actionData.getData(JobsPlusActionDataType.JOB_EXP);
                 if (exp != null) {
-                    int experience = (int) (exp * this.multiplier) - exp;
+                    double experience = (exp * this.multiplier) - exp;
                     job.addExperienceWithoutEvent(experience);
                 }
             }
         }
         return new ActionResult();
+    }
+
+    @Override
+    public Component getDescription() {
+        JobInstance jobInstance = JobInstance.of(this.jobLocation);
+        if (jobInstance == null) {
+            return JobsPlus.API.literal("ERROR: Job not found: '" + this.jobLocation.toString() + "'");
+        }
+        return this.getDescription(jobInstance.getName(), this.multiplier);
     }
 
     public static class Serializer implements IRewardSerializer<JobExpMultiplierReward> {
@@ -69,7 +81,7 @@ public class JobExpMultiplierReward extends AbstractReward {
             return new JobExpMultiplierReward(
                     chance,
                     priority,
-                    new ResourceLocation(GsonHelper.getAsString(jsonObject, "job")),
+                    getIdentifier(jsonObject, "job"),
                     GsonHelper.getAsDouble(jsonObject, "multiplier"));
         }
 

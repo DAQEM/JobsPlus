@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:trimmable_armor",
+    "minecraft:turtle_helmet",
+    {
+      "id": "#c:armor",
+      "required": false
+    },
+    {
+      "id": "#forge:armors",
+      "required": false
+    }
+  ]
+}

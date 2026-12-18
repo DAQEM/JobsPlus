@@ -1,53 +1,61 @@
 package com.daqem.jobsplus.mixin;
 
 import com.daqem.arc.api.action.holder.IActionHolder;
-import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.player.ArcServerPlayer;
-import com.daqem.jobsplus.Constants;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobManager;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
-import com.daqem.jobsplus.networking.sync.jobs.ClientboundRemoveJobPacket;
-import com.daqem.jobsplus.networking.sync.jobs.ClientboundUpdateJobPacket;
+import com.daqem.jobsplus.level.JobsPlusLevelData;
+import com.daqem.jobsplus.level.JobsPlusServerLevel;
+import com.daqem.jobsplus.networking.s2c.ClientboundDeleteJobPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
+import com.daqem.jobsplus.player.ServerPlayerData;
 import com.daqem.jobsplus.player.job.Job;
-import com.daqem.jobsplus.player.job.exp.ExpCollector;
 import com.daqem.jobsplus.player.job.powerup.Powerup;
-import com.daqem.jobsplus.player.job.powerup.PowerupState;
+import com.daqem.knot.Knot;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer extends Player implements JobsServerPlayer {
 
+    @Shadow public abstract void sendSystemMessage(Component component, boolean bl);
+
     @Unique
     private List<Job> jobsplus$jobs = new ArrayList<>();
     @Unique
-    private int jobsplus$coins = 0;
+    private double jobsplus$coins = 0;
+    @Unique
+    private boolean jobsplus$isExpEnabled = true;
+    @Unique
+    private boolean jobsplus$isCoinsEnabled = true;
 
-    public MixinServerPlayer(Level level, BlockPos blockPos, float yaw, GameProfile gameProfile) {
-        super(level, blockPos, yaw, gameProfile);
+    public MixinServerPlayer(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
+        super(level, pos, yRot, gameProfile);
     }
 
     @Override
@@ -70,12 +78,12 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
 
     @Override
     public @Nullable Job jobsplus$addNewJob(@NotNull JobInstance jobInstance) {
-        if (jobInstance.getLocation() == null) return null;
+        if (jobInstance.getIdentifier() == null) return null;
         Job job = jobsplus$getJob(jobInstance);
         if (job == null) {
             job = new Job(this, jobInstance, 1, 0);
             jobsplus$jobs.add(job);
-            jobsplus$updateJob(job);
+            job.markPowerupsDirty();
             return job;
         }
         return null;
@@ -85,41 +93,26 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
     public void jobsplus$removeJob(JobInstance jobInstance) {
         Job job = jobsplus$getJob(jobInstance);
         if (job != null) {
+            job.dispose();
             jobsplus$jobs.remove(job);
-            jobsplus$removeActionHolders(job);
-            jobsplus$removeJobOnClient(job);
+            jobsplus$getLevelData().jobsplus$removePlayerEntry(this, job);
+            Knot.NETWORKING.sendToPlayer(jobsplus$getServerPlayer(), new ClientboundDeleteJobPacket(jobInstance.getIdentifier()));
         }
-    }
-
-    @Override
-    public void jobsplus$removeActionHolders(Job job) {
-        if (jobsplus$getServerPlayer() instanceof ArcPlayer arcPlayer) {
-            arcPlayer.arc$removeActionHolder(job.getJobInstance());
-            job.getPowerupManager().getAllPowerups().forEach(powerup -> arcPlayer.arc$removeActionHolder(powerup.getPowerupInstance()));
-        }
-    }
-
-    @Override
-    public void jobsplus$refundJob(@NotNull JobInstance jobInstance) {
-        int refund = jobInstance.getStopRefund();
-        if (jobsplus$getJobs().size() > JobsPlusConfig.amountOfFreeJobs.get()) {
-            if (refund > 0) {
-                jobsplus$addCoins(refund);
-            }
-        }
-    }
-
-    @Override
-    public void jobsplus$removeAndRefundJob(@NotNull JobInstance jobInstance) {
-        jobsplus$removeJob(jobInstance);
-        jobsplus$refundJob(jobInstance);
     }
 
     @Override
     public @Nullable Job jobsplus$getJob(@Nullable JobInstance jobLocation) {
         if (jobLocation == null) return null;
         return this.jobsplus$jobs.stream()
-                .filter(job -> job.getJobInstance().getLocation().equals(jobLocation.getLocation()))
+                .filter(job -> job.getJobInstance().getIdentifier().equals(jobLocation.getIdentifier()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Override
+    public Job jobsplus$getJob(ResourceLocation jobLocation) {
+        return this.jobsplus$jobs.stream()
+                .filter(job -> job.getJobInstance().getIdentifier().equals(jobLocation))
                 .findFirst()
                 .orElse(null);
     }
@@ -129,36 +122,38 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         return jobsplus$getJobs().stream()
                 .map(Job::getPowerupManager)
                 .flatMap(powerupManager -> powerupManager.getAllPowerups().stream())
-                .filter(powerup -> powerup.getPowerupInstance().getLocation().equals(powerupInstance.getLocation()))
+                .filter(powerup -> powerup.getPowerupInstance().getIdentifier().equals(powerupInstance.getIdentifier()))
                 .findFirst()
                 .orElse(null);
     }
 
     @Override
-    public int jobsplus$getCoins() {
+    public JobsPlusLevelData jobsplus$getLevelData() {
+        return ((JobsPlusServerLevel) Objects.requireNonNull(Objects.requireNonNull(this.level().getServer()).getLevel(Level.OVERWORLD))).jobsplus$getLevelData();
+    }
+
+    @Override
+    public double jobsplus$getCoins() {
         return jobsplus$coins;
     }
 
     @Override
-    public void jobsplus$addCoins(int coins) {
-        this.jobsplus$coins = Mth.clamp(this.jobsplus$coins + coins, 0, Integer.MAX_VALUE);
+    public void jobsplus$addCoins(double coins) {
+        this.jobsplus$setCoins(Mth.clamp(this.jobsplus$coins + coins, 0, Double.MAX_VALUE));
     }
 
     @Override
-    public void jobsplus$setCoins(int coins) {
-        this.jobsplus$coins = coins;
+    public void jobsplus$setCoins(double coins) {
+        if (this.jobsplus$isCoinsEnabled) {
+            this.jobsplus$coins = Math.max(0, coins);
+        }
     }
 
     @Override
     public List<IActionHolder> jobsplus$getActionHolders() {
-        List<IActionHolder> actionHolders = new ArrayList<>(jobsplus$getJobInstances());
-        actionHolders.addAll(jobsplus$getJobs().stream()
-                .map(Job::getPowerupManager)
-                .flatMap(powerupManager -> powerupManager.getAllPowerups().stream()
-                        .filter(powerup -> powerup.getPowerupState() == PowerupState.ACTIVE))
-                .map(Powerup::getPowerupInstance)
-                .toList());
-        return actionHolders;
+        return jobsplus$jobs.stream()
+                .flatMap(job -> job.getActiveHolders().stream())
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -172,93 +167,106 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         return super.getName().getString();
     }
 
-    public ListTag jobsplus$inactiveJobsToNBT() {
-        ListTag jobsListTag = new ListTag();
-        jobsplus$getInactiveJobs().forEach(job -> jobsListTag.add(job.toNBT()));
-        return jobsListTag;
-    }
-
-    @Override
-    public void jobsplus$updateJob(Job job) {
-        this.jobsplus$updateActionHolders(job);
-        this.jobsplus$updateJobOnClient(job);
-    }
-
-    @Override
-    public void jobsplus$updateActionHolders(Job job) {
-        if (jobsplus$getServerPlayer() instanceof ArcPlayer arcPlayer) {
-            arcPlayer.arc$removeActionHolder(job.getJobInstance());
-            job.getPowerupManager().getAllPowerups().forEach(powerup -> arcPlayer.arc$removeActionHolder(powerup.getPowerupInstance()));
-            arcPlayer.arc$addActionHolder(job.getJobInstance());
-            job.getPowerupManager().getAllPowerups().stream()
-                    .filter(powerup -> powerup.getPowerupState() == PowerupState.ACTIVE)
-                    .forEach(powerup -> arcPlayer.arc$addActionHolder(powerup.getPowerupInstance()));
-        }
-    }
-
-    @Override
-    public void jobsplus$updateJobOnClient(Job job) {
-        new ClientboundUpdateJobPacket(job).sendTo(jobsplus$getServerPlayer());
-    }
-
-    @Override
-    public void jobsplus$removeJobOnClient(Job job) {
-        new ClientboundRemoveJobPacket(job.getJobInstance().getLocation()).sendTo(jobsplus$getServerPlayer());
-    }
-
     @Override
     public Player jobsplus$getPlayer() {
         return jobsplus$getServerPlayer();
     }
 
+    @Override
+    public boolean jobsplus$isExpEnabled() {
+        return jobsplus$isExpEnabled;
+    }
+
+    @Override
+    public void jobsplus$setExpEnabled(boolean enabled) {
+        this.jobsplus$isExpEnabled = enabled;
+    }
+
+    @Override
+    public boolean jobsplus$isCoinsEnabled() {
+        return jobsplus$isCoinsEnabled;
+    }
+
+    @Override
+    public void jobsplus$setCoinsEnabled(boolean enabled) {
+        this.jobsplus$isCoinsEnabled = enabled;
+    }
+
     @Inject(at = @At("TAIL"), method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V")
-    public void restoreFrom(ServerPlayer oldPlayer, boolean alive, CallbackInfo ci) {
+    public void restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
         if (oldPlayer instanceof JobsServerPlayer oldJobsServerPlayer) {
             this.jobsplus$jobs = oldJobsServerPlayer.jobsplus$getJobs();
             this.jobsplus$coins = oldJobsServerPlayer.jobsplus$getCoins();
+            this.jobsplus$isExpEnabled = oldJobsServerPlayer.jobsplus$isExpEnabled();
+            this.jobsplus$isCoinsEnabled = oldJobsServerPlayer.jobsplus$isCoinsEnabled();
 
-            this.jobsplus$jobs.forEach(job -> job.setPlayer(this));
+            this.jobsplus$jobs.forEach(job -> {
+                job.setPlayer(this);
+                job.markPowerupsDirty();
+            });
+
+            if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
+                List<IActionHolder> iActionHolders = this.jobsplus$getActionHolders();
+                arcServerPlayer.arc$addActionHolders(new ArrayList<>(iActionHolders));
+            }
         }
+    }
+
+    @Inject(at = @At("TAIL"), method = "triggerDimensionChangeTriggers")
+    private void triggerDimensionChangeTriggers(ServerLevel oldLevel, CallbackInfo ci) {
+        this.jobsplus$jobs.forEach(Job::markPowerupsDirty);
     }
 
     @Inject(at = @At("TAIL"), method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
-    public void addAdditionalSaveData(CompoundTag compoundTag, CallbackInfo ci) {
-        CompoundTag jobsTag = new CompoundTag();
-        jobsTag.put(Constants.JOBS, Job.Serializer.toNBT(this.jobsplus$jobs));
-        jobsTag.putInt(Constants.COINS, this.jobsplus$coins);
-
-        compoundTag.put(Constants.JOBS_DATA, jobsTag);
+    public void addAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+        ServerPlayerData.CODEC.encodeStart(NbtOps.INSTANCE, new ServerPlayerData(
+                        this.jobsplus$jobs,
+                        this.jobsplus$coins,
+                        this.jobsplus$isExpEnabled,
+                        this.jobsplus$isCoinsEnabled))
+                .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to save Jobs+ data of player {}: {}", this.getStringUUID(), error))
+                .ifPresent(tag -> compound.put("JobsPlus", tag));
     }
 
     @Inject(at = @At("TAIL"), method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
-    public void readAdditionalSaveData(CompoundTag compoundTag, CallbackInfo ci) {
-        CompoundTag jobsTag = compoundTag.getCompound(Constants.JOBS_DATA);
-        this.jobsplus$jobs = Job.Serializer.fromNBT(this, jobsTag).stream()
-                .filter(job -> job.getJobInstance() != null)
-                .collect(Collectors.toCollection(ArrayList::new));
-        this.jobsplus$coins = jobsTag.getInt(Constants.COINS);
+    public void readAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+        Optional.ofNullable(compound.get("JobsPlus")).flatMap(tag -> ServerPlayerData.CODEC.parse(NbtOps.INSTANCE, tag)
+                .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to load Jobs+ data of player {}: {}", this.getStringUUID(), error))
+        ).ifPresent(serverPlayerData -> {
+            this.jobsplus$jobs = serverPlayerData.jobs().stream()
+                    .filter(job -> job.getJobInstance() != null)
+                    .peek(job -> job.setPlayer(this))
+                    .collect(Collectors.toCollection(ArrayList::new));
+            this.jobsplus$coins = serverPlayerData.coins();
+            this.jobsplus$isExpEnabled = serverPlayerData.isExpEnabled();
+            this.jobsplus$isCoinsEnabled = serverPlayerData.isCoinsEnabled();
 
-        if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
-            List<IActionHolder> iActionHolders = this.jobsplus$getActionHolders();
-            arcServerPlayer.arc$addActionHolders(new ArrayList<>(iActionHolders));
-        }
+            if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
+                arcServerPlayer.arc$addActionHolders(this.jobsplus$getActionHolders());
+            }
+        });
+
+        jobsplus$getLevelData().jobsplus$validateAndSync(this, this.jobsplus$jobs);
     }
 
     @Inject(at = @At("TAIL"), method = "tick()V")
     public void tickTail(CallbackInfo ci) {
-        jobsplus$jobs.forEach((job) -> {
-            JobInstance jobInstance = job.getJobInstance();
-            ExpCollector expCollector = job.getExpCollector();
-            int exp = expCollector.getExp();
-            if (exp > 0) {
-                MutableComponent component = JobsPlus.translatable(
-                        "job.exp.gain",
-                        exp,
-                        jobInstance.getName()
-                ).withStyle(Style.EMPTY.withColor(jobInstance.getColorDecimal()).withBold(true));
-                jobsplus$getServerPlayer().sendSystemMessage(component, true);
+        for (Job job : jobsplus$jobs) {
+            job.tick();
+
+            MutableComponent msg = job.getExperienceGainMessage();
+            if (msg != null) {
+                this.sendSystemMessage(msg, true);
             }
-            expCollector.clear();
-        });
+            job.getExpCollector().clear();
+        }
+    }
+
+    @Inject(at = @At("HEAD"), method = "die(Lnet/minecraft/world/damagesource/DamageSource;)V")
+    public void dieHead(DamageSource source, CallbackInfo ci) {
+        if (JobsPlusConfig.loseExpOnDeath.get()) {
+            Double percentLoss = JobsPlusConfig.expLossPercentage.get();
+            jobsplus$jobs.forEach(job -> job.setExperience(job.getExperience() * (1.0 - percentLoss)));
+        }
     }
 }

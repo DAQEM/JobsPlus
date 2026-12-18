@@ -1,64 +1,62 @@
 modLoader = "javafml"
-loaderVersion = "[43,)"
-issueTrackerURL = "https://github.com/DAQEM/JobsPlusRemastered/issues"
-license = "MIT"
+loaderVersion = "[47,)"
+issueTrackerURL = "${mod_repository}/issues"
+license = "${mod_license}"
 
 [[mods]]
-modId = "jobsplus"
+modId = "${mod_id}"
 version = "${version}"
-displayName = "Jobs+"
-authors = "DAQEM"
+displayName = "${mod_name}"
+authors = "${mod_author}"
+credits = "${mod_author}"
+description = "${mod_description}"
 logoFile = "icon.png"
-description = '''
 
-'''
-#logoFile = ""
-
-[[dependencies.jobsplus]]
+[[dependencies."${mod_id}"]]
 modId = "forge"
 mandatory = true
-versionRange = "[43,)"
+versionRange = "[47,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
+[[dependencies."${mod_id}"]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.20.1,)"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
-modId = "architectury"
+[[dependencies."${mod_id}"]]
+modId = "knot"
 mandatory = true
-versionRange = "[9.1.12,)"
+versionRange = "[${knot_release_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
-modId = "supermartijn642configlib"
+[[dependencies."${mod_id}"]]
+modId = "yamlconfig"
 mandatory = true
-versionRange = "[${config_library_version},)"
+versionRange = "[${yamlconfig_release_version},)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
+[[dependencies."${mod_id}"]]
 modId = "arc"
 mandatory = true
-versionRange = "[${arc_version},)"
-ordering = "NONE"
+versionRange = "[${arc_release_version},)"
+ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
+[[dependencies."${mod_id}"]]
 modId = "itemrestrictions"
 mandatory = true
-versionRange = "[${item_restrictions_version},)"
-ordering = "NONE"
+versionRange = "[${itemrestrictions_release_version},)"
+ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.jobsplus]]
+[[dependencies."${mod_id}"]]
 modId = "uilib"
 mandatory = true
-versionRange = "[${ui_library_version},)"
+versionRange = "[${uilib_release_version},)"
 ordering = "NONE"
 side = "CLIENT"
