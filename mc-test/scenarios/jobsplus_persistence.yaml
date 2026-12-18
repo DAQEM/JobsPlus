@@ -1,0 +1,58 @@
+name: jobsplus_persistence
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - wait_until:
+      timeout_ticks: 100
+      interval_ticks: 2
+      actor: "client.alice"
+      call:
+        client.alice.screen.inspect: { save_as: ready }
+      expr: "!ready.open"
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: job_and_powerup_persist_across_server_restart
+    steps:
+      - server.run_command: { command: "job set level alice jobsplus:miner 10", save_as: lvl }
+      - assert: { expr: "lvl.success" }
+      - server.run_command: { command: "job set coins alice 500", save_as: coins }
+      - assert: { expr: "coins.success" }
+      - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i ACTIVE", save_as: pu }
+      - assert: { expr: "pu.success" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "job debug alice", save_as: before }
+      - assert:
+          expr: "before.output contains 'jobsplus:miner' && before.output contains 'jobsplus:miner/pickaxe_efficiency_i'"
+          message: "Miner job and powerup must be active before restart"
+      - client.alice.disconnect: {}
+      - server.wait_ticks: { ticks: 10 }
+      - server.restart: {}
+      - client.alice.connect: {}
+      - wait_until:
+          timeout_ticks: 100
+          interval_ticks: 2
+          actor: "client.alice"
+          call:
+            client.alice.screen.inspect: { save_as: ready_after }
+          expr: "!ready_after.open"
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "job debug alice", save_as: after }
+      - assert:
+          expr: "after.output contains 'jobsplus:miner' && after.output contains 'jobsplus:miner/pickaxe_efficiency_i'"
+          message: "Miner job and active powerup must persist across server restart"
+      - client.alice.input.key: { key: "key.keyboard.j", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: "client.alice"
+          call:
+            client.alice.screen.inspect: { save_as: screen }
+          expr: "screen.open && screen.class_name == 'com.daqem.jobsplus.client.gui.jobs.JobsScreen'"
+      - client.alice.screen.close: {}

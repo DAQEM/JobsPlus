@@ -1,24 +1,35 @@
 pluginManagement {
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
         maven { url "https://maven.minecraftforge.net/" }
-        maven {
-            url "https://cursemaven.com"
-            content {
-                //noinspection GroovyAssignabilityCheck
-                includeGroup "curse.maven"
+        maven { url "https://maven.neoforged.net/releases/" }
+        maven { url "https://maven.shedaniel.me/" }
+        gradlePluginPortal()
+        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Fabric'
+                    url = uri('https://maven.fabricmc.net')
+                }
+            }
+            filter {
+                includeGroupAndSubgroups('net.fabricmc')
+                includeGroup('fabric-loom')
             }
         }
-        gradlePluginPortal()
     }
 }
 
-//noinspection GroovyAssignabilityCheck
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 include("common")
-//noinspection GroovyAssignabilityCheck
 include("fabric")
-//noinspection GroovyAssignabilityCheck
 include("forge")
 
-rootProject.name = "jobsplus"
+include("testmod-common")
+include("testmod-fabric")
+include("testmod-forge")
+
+rootProject.name = "JobsPlus 1.20.1"

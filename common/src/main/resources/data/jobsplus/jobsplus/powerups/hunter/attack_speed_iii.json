@@ -1,10 +1,8 @@
 {
   "job": "jobsplus:hunter",
   "parent": "jobsplus:hunter/attack_speed_ii",
-  "name": "Attack Speed III",
-  "description": "30% faster attack speed.",
   "icon": {
-    "item": "minecraft:golden_sword",
+    "id": "minecraft:golden_sword",
     "count": 3
   },
   "price": 10,

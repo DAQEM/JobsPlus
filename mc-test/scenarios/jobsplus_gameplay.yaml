@@ -1,0 +1,118 @@
+name: jobsplus_gameplay
+topology:
+  server: true
+  clients: [alice]
+
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+  - server.world.set_time: { time: 6000 }
+  - server.world.set_weather: { weather: "clear" }
+  - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 90.0 }
+  - wait_until:
+      timeout_ticks: 100
+      interval_ticks: 2
+      actor: "client.alice"
+      call:
+        client.alice.screen.inspect: { save_as: ready }
+      expr: "!ready.open"
+  - server.wait_ticks: { ticks: 10 }
+
+cases:
+  - name: mod_and_dependencies_loaded
+    steps:
+      - server.hello: { save_as: srv }
+      - client.alice.hello: { save_as: cli }
+      - assert:
+          expr: "srv.mods contains 'jobsplus' && srv.mods contains 'knot' && srv.mods contains 'yamlconfig' && srv.mods contains 'arc' && srv.mods contains 'itemrestrictions'"
+          message: "Jobs+ and all required server dependencies must be loaded"
+      - assert:
+          expr: "cli.mods contains 'jobsplus' && cli.mods contains 'knot' && cli.mods contains 'uilib' && cli.mods contains 'yamlconfig' && cli.mods contains 'arc' && cli.mods contains 'itemrestrictions'"
+          message: "Jobs+ and all required client dependencies must be loaded"
+
+  - name: jobs_screen_opens_via_keybind_and_renders
+    steps:
+      - server.player.clear_inventory: { name: "alice" }
+      - server.world.set_time: { time: 6000 }
+      - server.world.set_weather: { weather: "clear" }
+      - server.player.teleport: { name: "alice", pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 90.0 }
+      - client.alice.input.look: { yaw: 0.0, pitch: 90.0 }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: "world_before_jobs_screen" }
+      - client.alice.input.key: { key: "key.keyboard.j", action: "tap" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: "client.alice"
+          call:
+            client.alice.screen.inspect: { save_as: screen }
+          expr: "screen.open && screen.class_name == 'com.daqem.jobsplus.client.gui.jobs.JobsScreen'"
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot:
+          name: "jobs_screen_open"
+          snapshot: true
+          max_dssim: 0.02
+          must_differ_from: "world_before_jobs_screen"
+      - client.alice.screen.close: {}
+      - wait_until:
+          timeout_ticks: 40
+          interval_ticks: 2
+          actor: "client.alice"
+          call:
+            client.alice.screen.inspect: { save_as: closed }
+          expr: "!closed.open"
+
+  - name: job_commands_level_exp_coins_and_powerups
+    steps:
+      - server.run_command: { command: "job set level alice jobsplus:miner 5", save_as: lvl }
+      - assert: { expr: "lvl.success", message: "Setting miner level to 5 must succeed" }
+      - server.run_command: { command: "job set experience alice jobsplus:miner 10", save_as: exp }
+      - assert: { expr: "exp.success", message: "Setting miner experience to 10 must succeed" }
+      - server.run_command: { command: "job set coins alice 250", save_as: coins }
+      - assert: { expr: "coins.success", message: "Setting coins to 250 must succeed" }
+      - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i ACTIVE", save_as: pu_on }
+      - assert: { expr: "pu_on.success", message: "Activating miner pickaxe_efficiency_i powerup must succeed" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "job debug alice", save_as: dbg_active }
+      - assert:
+          expr: "dbg_active.output contains 'jobsplus:miner' && dbg_active.output contains 'jobsplus:miner/pickaxe_efficiency_i'"
+          message: "ArcLib action holders must include both miner job and active powerup"
+      - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i INACTIVE", save_as: pu_off }
+      - assert: { expr: "pu_off.success", message: "Deactivating miner pickaxe_efficiency_i powerup must succeed" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "job debug alice", save_as: dbg_inactive }
+      - assert:
+          expr: "dbg_inactive.output contains 'jobsplus:miner' && !(dbg_inactive.output contains 'jobsplus:miner/pickaxe_efficiency_i')"
+          message: "Deactivated powerup must be removed from ArcLib action holders"
+      - server.run_command: { command: "job set level alice jobsplus:miner 0", save_as: rm_job }
+      - assert: { expr: "rm_job.success", message: "Removing miner job via level 0 must succeed" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "job debug alice", save_as: dbg_removed }
+      - assert:
+          expr: "!(dbg_removed.output contains 'jobsplus:miner')"
+          message: "Removed job must no longer be in ArcLib action holders"
+      - server.run_command: { command: "jobsplus toggleexp", as_player: "alice", save_as: exp_off }
+      - assert: { expr: "exp_off.success" }
+      - server.run_command: { command: "jobsplus toggleexp", as_player: "alice", save_as: exp_on }
+      - assert: { expr: "exp_on.success" }
+      - server.run_command: { command: "jobsplus togglecoins", as_player: "alice", save_as: coins_off }
+      - assert: { expr: "coins_off.success" }
+      - server.run_command: { command: "jobsplus togglecoins", as_player: "alice", save_as: coins_on }
+      - assert: { expr: "coins_on.success" }
+      - server.run_command: { command: "jobsplus hud", as_player: "alice", save_as: hud_cmd }
+      - assert: { expr: "hud_cmd.success", message: "/jobsplus hud command must execute cleanly" }
+
+  - name: datapack_reload_and_i18n
+    steps:
+      - server.datapack.reload: { save_as: reload }
+      - assert:
+          expr: "reload.ok && len(reload.errors) == 0"
+          message: "Datapack reload must succeed with zero errors"
+      - client.alice.i18n.get: { key: "jobsplus.gui.jobs.job_selection", save_as: tr_jobs }
+      - client.alice.i18n.get: { key: "jobsplus.gui.hud_editor.title", save_as: tr_hud }
+      - assert:
+          expr: "tr_jobs.value == 'Jobs' && tr_hud.value == 'HUD Editor'"
+          message: "Jobs+ translations must resolve cleanly on client"

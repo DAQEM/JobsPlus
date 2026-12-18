@@ -1,20 +1,22 @@
 package com.daqem.jobsplus.integration.arc.condition.conditions.job;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.IConditionType;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
 import com.daqem.jobsplus.JobsPlus;
-import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
+import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
+import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-public class HasJobCondition extends AbstractCondition implements IJobCondition{
+public class HasJobCondition extends AbstractCondition implements IJobCondition {
 
     private final ResourceLocation jobLocation;
 
@@ -27,16 +29,16 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition{
     public boolean isMet(ActionData actionData) {
         JobInstance jobInstance = JobInstance.of(jobLocation);
         if (jobInstance != null) {
-            if (jobInstance.getLocation().equals(jobLocation)) {
-                if (actionData.getPlayer() instanceof JobsServerPlayer jobsServerPlayer) {
-                    Job job = jobsServerPlayer.jobsplus$getJob(jobInstance);
+            if (jobInstance.getIdentifier().equals(jobLocation)) {
+                if (actionData.getPlayer() instanceof JobsPlayer player) {
+                    Job job = player.jobsplus$getJob(jobInstance);
                     if (job != null) {
                         return job.getLevel() > 0;
                     }
                 }
             }
         } else {
-            JobsPlus.LOGGER.error("Job " + jobLocation + " does not exist! Trying to use it in the condition has_job.");
+            JobsPlus.API.LOGGER.error("Job {} does not exist! Trying to use it in the condition has_job.", jobLocation);
         }
         return false;
     }
@@ -55,13 +57,22 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition{
         return 0;
     }
 
+    @Override
+    public Component getDescription() {
+        JobInstance jobInstance = JobInstance.of(jobLocation);
+        if (jobInstance == null) {
+            return JobsPlus.API.literal("ERROR: Job not found: '" + this.jobLocation.toString() + "'");
+        }
+        return this.getDescription(jobInstance.getName());
+    }
+
     public static class Serializer implements IConditionSerializer<HasJobCondition> {
 
         @Override
         public HasJobCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new HasJobCondition(
                     inverted,
-                    getResourceLocation(jsonObject, "job"));
+                    getIdentifier(jsonObject, "job"));
         }
 
         @Override

@@ -1,32 +1,43 @@
 package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.math.INumberProvider;
+import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.IReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
-import com.google.gson.*;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.network.chat.Component;
 
 public class JobExpReward extends AbstractReward {
 
-    private final int min;
-    private final int max;
+    private final INumberProvider min;
+    private final INumberProvider max;
 
-    public JobExpReward(double chance, int priority, int min, int max) {
+    public JobExpReward(double chance, int priority, INumberProvider min, INumberProvider max) {
         super(chance, priority);
         this.min = min;
         this.max = max;
+    }
 
-        if (min > max) {
-            throw new IllegalArgumentException("min cannot be greater than max for JobExpActionReward.");
-        }
+    @Override
+    public Component getDescription() {
+        return this.getDescription(this.min.getDescription(), this.max.getDescription());
+    }
+
+    public INumberProvider getMin() {
+        return min;
+    }
+
+    public INumberProvider getMax() {
+        return max;
     }
 
     @Override
@@ -40,7 +51,16 @@ public class JobExpReward extends AbstractReward {
             if (actionData.getPlayer() instanceof JobsServerPlayer jobsServerPlayer) {
                 Job job = jobsServerPlayer.jobsplus$getJob(jobInstance);
                 if (job != null) {
-                    int exp = actionData.getPlayer().arc$getPlayer().getRandom().nextInt(min, max + 1);
+                    double resolvedMin = min.resolve(actionData);
+                    double resolvedMax = max.resolve(actionData);
+
+                    if (resolvedMin > resolvedMax) {
+                        double temp = resolvedMin;
+                        resolvedMin = resolvedMax;
+                        resolvedMax = temp;
+                    }
+
+                    double exp = resolvedMin + (resolvedMax - resolvedMin) * actionData.getPlayer().arc$getPlayer().getRandom().nextDouble();
                     job.addExperience(exp);
                 }
             }
@@ -54,24 +74,26 @@ public class JobExpReward extends AbstractReward {
             return new JobExpReward(
                     chance,
                     priority,
-                    GsonHelper.getAsInt(jsonObject, "min"),
-                    GsonHelper.getAsInt(jsonObject, "max"));
+                    getNumberProvider(jsonObject, "min", new ConstantNumberProvider(0.0)),
+                    getNumberProvider(jsonObject, "max", new ConstantNumberProvider(0.0))
+            );
         }
 
         @Override
-        public JobExpReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public JobExpReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new JobExpReward(
                     chance,
                     priority,
-                    friendlyByteBuf.readInt(),
-                    friendlyByteBuf.readInt());
+                    INumberProviderSerializer.fromNetworkStatic(buf),
+                    INumberProviderSerializer.fromNetworkStatic(buf)
+            );
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf friendlyByteBuf, JobExpReward type) {
-            IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeInt(type.min);
-            friendlyByteBuf.writeInt(type.max);
+        public void toNetwork(FriendlyByteBuf buf, JobExpReward type) {
+            IRewardSerializer.super.toNetwork(buf, type);
+            INumberProviderSerializer.toNetwork(type.min, buf);
+            INumberProviderSerializer.toNetwork(type.max, buf);
         }
     }
 }

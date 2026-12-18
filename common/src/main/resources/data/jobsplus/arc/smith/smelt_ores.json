@@ -16,14 +16,21 @@
     {
       "type": "arc:items",
       "items": [
-        "#forge:gems",
-        "#forge:ingots",
         "#c:gems",
         "#c:ingots",
         "#minecraft:beacon_payment_items",
         "minecraft:coal",
         "minecraft:lapis_lazuli",
+        "minecraft:quartz",
         "minecraft:redstone"
+      ]
+    },
+    {
+      "type": "arc:items",
+      "inverted": true,
+      "items": [
+        "minecraft:brick",
+        "minecraft:nether_brick"
       ]
     }
   ]
