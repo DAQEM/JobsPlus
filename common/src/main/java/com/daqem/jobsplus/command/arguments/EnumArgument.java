@@ -1,6 +1,7 @@
 package com.daqem.jobsplus.command.arguments;
 
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -22,11 +23,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class EnumArgument<T extends Enum<T>> implements ArgumentType<T> {
+
     private static final Dynamic2CommandExceptionType INVALID_ENUM = new Dynamic2CommandExceptionType(
-            (found, constants) -> JobsPlus.translatable("command.arguments.enum.invalid", constants, found));
+            (found, constants) -> JobsPlus.API.translatable("command.arguments.enum.invalid", constants, found));
     private final Class<T> enumClass;
 
-    public static <R extends Enum<R>> EnumArgument<R> enumArgument(Class<R> enumClass) {
+    public static <R extends Enum<R>> ArgumentType<R> enumArgument(Class<R> enumClass) {
         return new EnumArgument<>(enumClass);
     }
 
@@ -65,11 +67,16 @@ public class EnumArgument<T extends Enum<T>> implements ArgumentType<T> {
         public @NotNull Template deserializeFromNetwork(FriendlyByteBuf buffer) {
             try {
                 String name = buffer.readUtf();
-                return new Template((Class<T>) Class.forName(name));
-            } catch (ClassNotFoundException e) {
-                //noinspection DataFlowIssue
-                return null;
+                Class<?> clazz = Class.forName(name);
+                if (clazz.isEnum()) {
+                    return new Template((Class<T>) clazz);
+                }
+            } catch (ClassNotFoundException | ClassCastException e) {
+                // Fallback to a safe default enum to prevent NPE crash.
+                // Here we default to PowerupState as a fallback context.
+                return new Template((Class<T>) PowerupState.class);
             }
+            return new Template((Class<T>) PowerupState.class);
         }
 
         @Override
@@ -90,7 +97,7 @@ public class EnumArgument<T extends Enum<T>> implements ArgumentType<T> {
             }
 
             @Override
-            public @NotNull EnumArgument<T> instantiate(@NotNull CommandBuildContext p_223435_) {
+            public @NotNull EnumArgument<T> instantiate(@NotNull CommandBuildContext context) {
                 return new EnumArgument<>(this.enumClass);
             }
 

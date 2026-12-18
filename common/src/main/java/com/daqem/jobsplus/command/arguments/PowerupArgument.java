@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -19,8 +20,11 @@ import java.util.concurrent.CompletableFuture;
 
 public class PowerupArgument implements ArgumentType<PowerupInstance> {
 
-    public static PowerupArgument powerup() {
-        return new PowerupArgument();
+    public static final PowerupArgument INSTANCE = new PowerupArgument();
+    public static final SingletonArgumentInfo<PowerupArgument> TYPE = SingletonArgumentInfo.contextFree(() -> INSTANCE);
+
+    public static ArgumentType<PowerupInstance> powerup() {
+        return INSTANCE;
     }
 
     @Override
@@ -32,10 +36,10 @@ public class PowerupArgument implements ArgumentType<PowerupInstance> {
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         List<ResourceLocation> powerups = new ArrayList<>();
         try {
-            powerups = context.getArgument("job", JobInstance.class).getPowerups().stream().map(PowerupInstance::getLocation).toList();
+            powerups = context.getArgument("job", JobInstance.class).getPowerups().stream().map(PowerupInstance::getIdentifier).toList();
         } catch (NullPointerException ignored) {
         }
-        return SharedSuggestionProvider.suggest(powerups.stream().map(ResourceLocation::toString), builder);
+        return SharedSuggestionProvider.suggestResource(powerups, builder);
     }
 
     public static PowerupInstance getPowerup(CommandContext<?> context, String name) {

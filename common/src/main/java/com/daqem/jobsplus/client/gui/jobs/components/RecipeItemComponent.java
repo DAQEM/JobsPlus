@@ -1,0 +1,91 @@
+package com.daqem.jobsplus.client.gui.jobs.components;
+
+import com.daqem.itemrestrictions.ItemRestrictions;
+import com.daqem.itemrestrictions.data.RestrictionType;
+import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.client.gui.GuiTooltips;
+import com.daqem.uilib.gui.component.item.ItemComponent;
+import com.daqem.uilib.gui.component.sprite.SpriteComponent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RecipeItemComponent extends SpriteComponent {
+
+    private static final int[] SPRITE_IDS = new int[]{4, 1, 2, 3, 3, 1, 4, 3, 2, 4, 2, 4, 3, 1, 2, 1};
+
+    private final List<Component> tooltip;
+
+    public RecipeItemComponent(int x, int y, int index, List<RestrictionType> restrictionTypes, int requiredLevel, ItemStack itemStack) {
+        super(x, y, 24, 24, JobsPlus.API.getId("jobs/item_slot_" + SPRITE_IDS[index % SPRITE_IDS.length]));
+        this.tooltip = new ArrayList<>();
+        MutableComponent title = JobsPlus.API.translatable("gui.jobs.restriction_types", requiredLevel);
+        List<Component> titleLines = getTitleLines(title);
+        this.tooltip.addAll(titleLines);
+
+        this.tooltip.addAll(restrictionTypes.stream()
+                .map(restrictionType -> ItemRestrictions.API.translatable(restrictionType.getGuiTranslationKey().replace("cant_", "can_")))
+                .sorted((c1, c2) -> String.CASE_INSENSITIVE_ORDER.compare(c1.getString(), c2.getString()))
+                .toList());
+
+        this.tooltip.add(Component.empty());
+        this.tooltip.add(JobsPlus.API.translatable("gui.jobs.item_info").withStyle(ChatFormatting.GOLD));
+
+        //add item tooltip info to the end of the tooltip
+        Minecraft minecraft = Minecraft.getInstance();
+        List<Component> itemTooltips = itemStack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL);
+        this.tooltip.addAll(itemTooltips);
+
+        ItemComponent iconComponent = new ItemComponent(4, 4, itemStack.copyWithCount(requiredLevel), true);
+
+        this.addComponent(iconComponent);
+    }
+
+    private List<Component> getTitleLines(MutableComponent title) {
+        List<Component> lines = new ArrayList<>();
+        String titleString = title.getString();
+        int width = Minecraft.getInstance().font.width(titleString);
+        int maxWidth = 140;
+        if (width <= maxWidth) {
+            lines.add(title.withStyle(ChatFormatting.GOLD));
+        } else {
+            String[] words = titleString.split(" ");
+            StringBuilder currentLine = new StringBuilder();
+            for (String word : words) {
+                int wordWidth = Minecraft.getInstance().font.width(word + " ");
+                if (Minecraft.getInstance().font.width(currentLine.toString()) + wordWidth <= maxWidth) {
+                    currentLine.append(word).append(" ");
+                } else {
+                    lines.add(Component.literal(currentLine.toString().trim()).withStyle(ChatFormatting.GOLD));
+                    currentLine = new StringBuilder(word).append(" ");
+                }
+            }
+            if (!currentLine.isEmpty()) {
+                lines.add(Component.literal(currentLine.toString().trim()).withStyle(ChatFormatting.GOLD));
+            }
+        }
+        return lines;
+    }
+
+    @Override
+    public @NotNull ScreenRectangle getRectangle() {
+        return new ScreenRectangle(this.getTotalX(), this.getTotalY(), this.getWidth(), this.getHeight());
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
+        if (GuiTooltips.containsPoint(this.getRectangle(), mouseX, mouseY)) {
+            GuiTooltips.setForNextRenderPass(this.tooltip);
+        }
+    }
+}

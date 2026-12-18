@@ -1,11 +1,11 @@
 {
   "job": "jobsplus:alchemist",
   "parent": "jobsplus:alchemist/harmful_potion_immunity_iv",
-  "name": "Harmful Potion Immunity V",
-  "description": "Become completely immune to harmful potions.",
   "icon": {
-    "item": "minecraft:potion",
-    "tag": "{Potion:\"minecraft:poison\"}",
+    "id": "minecraft:potion",
+    "tag": {
+      "Potion": "minecraft:poison"
+    },
     "count": 5
   },
   "price": 18,

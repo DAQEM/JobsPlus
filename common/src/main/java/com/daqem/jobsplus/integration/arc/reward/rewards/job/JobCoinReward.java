@@ -1,30 +1,33 @@
 package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
-import com.daqem.arc.api.action.data.ActionData;
+
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.IReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.google.gson.JsonObject;
+
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 
 public class JobCoinReward extends AbstractReward {
 
-    private final int amount;
+    private final double amount;
 
-    public JobCoinReward(double chance, int priority, int amount) {
+    public JobCoinReward(double chance, int priority, double amount) {
         super(chance, priority);
         this.amount = amount;
     }
 
     @Override
     public IRewardType<?> getType() {
-        return JobsPlusRewardType.JOB_EXP_MULTIPLIER;
+        return JobsPlusRewardType.JOB_COIN;
     }
 
     @Override
@@ -36,6 +39,11 @@ public class JobCoinReward extends AbstractReward {
         return new ActionResult();
     }
 
+    @Override
+    public Component getDescription() {
+        return this.getDescription(JobsPlus.formatCoin(this.amount));
+    }
+
     public static class Serializer implements IRewardSerializer<JobCoinReward> {
 
         @Override
@@ -43,7 +51,7 @@ public class JobCoinReward extends AbstractReward {
             return new JobCoinReward(
                     chance,
                     priority,
-                    GsonHelper.getAsInt(jsonObject, "amount"));
+                    GsonHelper.getAsDouble(jsonObject, "amount"));
         }
 
         @Override
@@ -51,13 +59,13 @@ public class JobCoinReward extends AbstractReward {
             return new JobCoinReward(
                     chance,
                     priority,
-                    friendlyByteBuf.readInt());
+                    friendlyByteBuf.readDouble());
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, JobCoinReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeInt(type.amount);
+            friendlyByteBuf.writeDouble(type.amount);
         }
     }
 }

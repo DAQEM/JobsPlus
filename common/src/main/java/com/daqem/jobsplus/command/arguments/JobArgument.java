@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
@@ -16,8 +17,11 @@ import java.util.concurrent.CompletableFuture;
 
 public class JobArgument implements ArgumentType<JobInstance> {
 
-    public static JobArgument job() {
-        return new JobArgument();
+    public static final JobArgument INSTANCE = new JobArgument();
+    public static final SingletonArgumentInfo<JobArgument> TYPE = SingletonArgumentInfo.contextFree(() -> INSTANCE);
+
+    public static ArgumentType<JobInstance> job() {
+        return INSTANCE;
     }
 
     @Override
@@ -28,7 +32,7 @@ public class JobArgument implements ArgumentType<JobInstance> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         Collection<ResourceLocation> jobs = JobManager.getInstance().getJobs().keySet();
-        return SharedSuggestionProvider.suggest(jobs.stream().map(ResourceLocation::toString), builder);
+        return SharedSuggestionProvider.suggestResource(jobs, builder);
     }
 
     public static JobInstance getJob(CommandContext<?> context, String name) {
