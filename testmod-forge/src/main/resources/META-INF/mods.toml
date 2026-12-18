@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "jobsplus_test"
+version = "1.0.0"
+displayName = "JobsPlus Test Mod"
+authors = "DAQEM"
+description = '''
+This is a test mod for JobsPlus.
+'''
+
+[[dependencies.jobsplus_test]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jobsplus_test]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.jobsplus_test]]
+modId = "jobsplus"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

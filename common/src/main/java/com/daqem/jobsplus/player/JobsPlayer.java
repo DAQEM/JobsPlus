@@ -1,12 +1,15 @@
 package com.daqem.jobsplus.player;
 
+import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
+
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.player.job.Job;
-import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 public interface JobsPlayer {
 
@@ -21,19 +24,27 @@ public interface JobsPlayer {
 
     void jobsplus$removeJob(JobInstance job);
 
-    void jobsplus$removeActionHolders(Job job);
+    Job jobsplus$getJob(@Nullable JobInstance jobInstance);
 
-    Job jobsplus$getJob(@Nullable JobInstance jobLocation);
+    Job jobsplus$getJob(ResourceLocation jobLocation);
 
-    int jobsplus$getCoins();
+    double jobsplus$getCoins();
 
-    void jobsplus$addCoins(int coins);
+    void jobsplus$addCoins(double coins);
 
-    void jobsplus$setCoins(int coins);
+    void jobsplus$setCoins(double coins);
 
     String jobsplus$getName();
 
     Player jobsplus$getPlayer();
 
     List<IActionHolder> jobsplus$getActionHolders();
+
+    boolean jobsplus$isExpEnabled();
+
+    void jobsplus$setExpEnabled(boolean enabled);
+
+    boolean jobsplus$isCoinsEnabled();
+
+    void jobsplus$setCoinsEnabled(boolean enabled);
 }

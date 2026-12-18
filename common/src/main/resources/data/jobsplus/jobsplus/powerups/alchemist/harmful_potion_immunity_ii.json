@@ -1,11 +1,11 @@
 {
   "job": "jobsplus:alchemist",
   "parent": "jobsplus:alchemist/harmful_potion_immunity_i",
-  "name": "Harmful Potion Immunity II",
-  "description": "Become 40% immune to harmful potions.",
   "icon": {
-    "item": "minecraft:potion",
-    "tag": "{Potion:\"minecraft:poison\"}",
+    "id": "minecraft:potion",
+    "tag": {
+      "Potion": "minecraft:poison"
+    },
     "count": 2
   },
   "price": 12,

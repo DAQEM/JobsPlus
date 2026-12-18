@@ -2,13 +2,13 @@ package com.daqem.jobsplus.player.job.exp;
 
 public class ExpCollector {
 
-    private int jobExp = 0;
+    private double jobExp = 0;
 
-    public void addExp(int exp) {
+    public void addExp(double exp) {
         jobExp += exp;
     }
 
-    public int getExp() {
+    public double getExp() {
         return jobExp;
     }
 

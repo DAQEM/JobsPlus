@@ -1,15 +1,36 @@
 package com.daqem.jobsplus.player.job.powerup;
 
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.FriendlyByteBuf;
+import com.daqem.knot.api.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 
 public class Powerup {
 
+    public static final Codec<Powerup> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ResourceLocation.CODEC.fieldOf("powerup").forGetter(powerup -> powerup.powerupInstance.getIdentifier()),
+            PowerupState.CODEC.fieldOf("state").forGetter(Powerup::getState)
+
+    ).apply(instance, Powerup::new));
+
+    public static final StreamCodec<FriendlyByteBuf, Powerup> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.RESOURCE_LOCATION,
+            powerup -> powerup.getPowerupInstance().getIdentifier(),
+            KnotStreamCodecs.enumCodec(PowerupState.class),
+            Powerup::getState,
+            Powerup::new
+    );
+
     private final PowerupInstance powerupInstance;
     private PowerupState powerupState;
+
+    public Powerup(ResourceLocation powerupLocation, PowerupState powerupState) {
+        this.powerupInstance = PowerupInstance.of(powerupLocation);
+        this.powerupState = powerupState;
+    }
 
     public Powerup(PowerupInstance powerupInstance, PowerupState powerupState) {
         this.powerupInstance = powerupInstance;
@@ -20,11 +41,11 @@ public class Powerup {
         return powerupInstance;
     }
 
-    public PowerupState getPowerupState() {
+    public PowerupState getState() {
         return powerupState;
     }
 
-    public void setPowerupState(PowerupState powerupState) {
+    public void setState(PowerupState powerupState) {
         this.powerupState = powerupState;
     }
 

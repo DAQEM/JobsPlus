@@ -19,15 +19,12 @@
       ]
     },
     {
-      "type": "arc:not",
-      "conditions": [
-        {
-          "type": "arc:blocks",
-          "blocks": [
-            "minecraft:dirt",
-            "minecraft:sand"
-          ]
-        }
+      "type": "arc:blocks",
+      "inverted": true,
+      "blocks": [
+        "minecraft:dirt",
+        "minecraft:sand",
+        "minecraft:snow"
       ]
     }
   ]

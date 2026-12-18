@@ -14,8 +14,7 @@
     {
       "type": "arc:items",
       "items": [
-        "#forge:tools/swords",
-        "#c:swords"
+        "#minecraft:swords"
       ]
     },
     {

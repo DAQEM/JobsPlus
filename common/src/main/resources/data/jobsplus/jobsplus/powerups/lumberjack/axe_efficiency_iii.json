@@ -1,10 +1,8 @@
 {
   "job": "jobsplus:lumberjack",
   "parent": "jobsplus:lumberjack/axe_efficiency_ii",
-  "name": "Axe Efficiency III",
-  "description": "Axes chop 30% faster.",
   "icon": {
-    "item": "minecraft:golden_axe",
+    "id": "minecraft:golden_axe",
     "count": 3
   },
   "price": 10,
