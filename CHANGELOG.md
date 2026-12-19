@@ -4,6 +4,11 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [9.2.1] - 2026-12-19
+
+### Fixed
+- Fixed dedicated-server login race where job and powerup packets decoded on the Netty IO thread before Arc synced job/powerup definitions (`#127`), by deferring resolution to the client thread and pushing player jobs on join.
+
 ## [9.2.0-PR2] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
