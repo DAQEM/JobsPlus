@@ -2,6 +2,7 @@ package com.daqem.jobsplus.networking.c2s;
 
 import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundOpenPowerupsScreenPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.knot.Knot;
@@ -32,7 +33,7 @@ public record ServerboundOpenPowerupsScreenPacket(ResourceLocation jobLocation) 
     public void handle(ServerboundContext context) {
         if (context.player() instanceof JobsServerPlayer jobsServerPlayer) {
             Knot.NETWORKING.sendToPlayer(jobsServerPlayer.jobsplus$getServerPlayer(), new ClientboundOpenPowerupsScreenPacket(
-                    Stream.concat(jobsServerPlayer.jobsplus$getJobs().stream(), jobsServerPlayer.jobsplus$getInactiveJobs().stream()).toList(),
+                    SyncedJobData.fromJobs(Stream.concat(jobsServerPlayer.jobsplus$getJobs().stream(), jobsServerPlayer.jobsplus$getInactiveJobs().stream()).toList()),
                     jobsServerPlayer.jobsplus$getCoins(),
                     this.jobLocation
             ));
