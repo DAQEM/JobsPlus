@@ -5,6 +5,7 @@ import com.daqem.knot.Knot;
 import com.daqem.arc.registry.ArcRegistry;
 import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.event.command.EventRegisterCommands;
+import com.daqem.jobsplus.event.player.EventPlayerJoin;
 import com.daqem.jobsplus.integration.arc.action.type.JobsPlusActionType;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobManager;
@@ -40,6 +41,7 @@ public class JobsPlus {
 
     private static void registerEvents() {
         EventRegisterCommands.registerEvent();
+        EventPlayerJoin.registerEvent();
     }
 
     public static String formatCoin(double coins) {

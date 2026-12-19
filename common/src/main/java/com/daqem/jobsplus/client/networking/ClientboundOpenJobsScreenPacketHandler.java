@@ -2,6 +2,7 @@ package com.daqem.jobsplus.client.networking;
 
 import com.daqem.jobsplus.client.gui.jobs.JobsScreen;
 import com.daqem.jobsplus.client.gui.jobs.JobsScreenState;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundOpenJobsScreenPacket;
 import com.daqem.knot.networking.ClientboundContext;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,7 @@ public class ClientboundOpenJobsScreenPacketHandler {
             previousScreen = jobsScreen.getPreviousScreen();
         }
         Minecraft.getInstance().gui.setScreen(new JobsScreen(new JobsScreenState(
-                packet.jobs(),
+                SyncedJobData.toJobs(packet.jobs()),
                 packet.coins()
         ), previousScreen));
     }
