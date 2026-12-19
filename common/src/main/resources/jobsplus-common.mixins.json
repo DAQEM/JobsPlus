@@ -10,6 +10,7 @@
     "client.MixinLocalPlayer"
   ],
   "mixins": [
+    "MixinPlayerList",
     "MixinServerPlayer",
     "PrimaryLevelDataMixin",
     "ServerLevelMixin"
