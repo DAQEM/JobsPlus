@@ -1,6 +1,8 @@
 package com.daqem.jobsplus.client.networking;
 
+import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundSyncJobPacket;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.jobsplus.player.job.Job;
@@ -11,15 +13,19 @@ public class ClientboundSyncJobPacketHandler {
 
     public static void handle(@NotNull ClientboundSyncJobPacket packet, ClientboundContext context) {
         if (context.player() instanceof JobsPlayer jobsPlayer) {
-            Job syncedJob = packet.job();
-            Job localJob = jobsPlayer.jobsplus$getJob(syncedJob.getJobInstance().getIdentifier());
+            SyncedJobData syncedJobData = packet.job();
+            Job syncedJob = syncedJobData.toJob();
+            if (syncedJob == null) {
+                JobsPlus.API.LOGGER.warn("Received sync packet for unknown job: {}", syncedJobData.jobLocation());
+                return;
+            }
+
+            JobInstance jobInstance = syncedJob.getJobInstance();
+            Job localJob = jobsPlayer.jobsplus$getJob(jobInstance);
 
             // If the job doesn't exist on the client yet, create it
             if (localJob == null) {
-                JobInstance jobInstance = JobInstance.of(syncedJob.getJobInstance().getIdentifier());
-                if (jobInstance != null) {
-                    localJob = jobsPlayer.jobsplus$addNewJob(jobInstance);
-                }
+                localJob = jobsPlayer.jobsplus$addNewJob(jobInstance);
             }
 
             // Update the local job instance with the server's data
