@@ -71,7 +71,7 @@ public abstract class MixinLocalPlayer extends Player implements JobsPlayer {
 
     @Override
     public Job jobsplus$getJob(Identifier jobLocation) {
-        return jobsplus$getJob(JobInstance.of(jobLocation));
+        return jobsplus$jobs.get(jobLocation);
     }
 
     @Override
