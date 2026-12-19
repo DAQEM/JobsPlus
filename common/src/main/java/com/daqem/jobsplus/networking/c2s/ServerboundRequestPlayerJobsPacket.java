@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobManager;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundPlayerJobsPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.LeaderboardPlayer;
@@ -66,7 +67,7 @@ public record ServerboundRequestPlayerJobsPacket(UUID playerUUID) implements Cus
                     .sorted(Comparator.comparingInt(Job::getLevel).thenComparingDouble(Job::getExperience).reversed())
                     .toList();
 
-            Knot.NETWORKING.sendToPlayer((ServerPlayer) sender, new ClientboundPlayerJobsPacket(this.playerUUID, jobs));
+            Knot.NETWORKING.sendToPlayer((ServerPlayer) sender, new ClientboundPlayerJobsPacket(this.playerUUID, SyncedJobData.fromJobs(jobs)));
         }
     }
 }
