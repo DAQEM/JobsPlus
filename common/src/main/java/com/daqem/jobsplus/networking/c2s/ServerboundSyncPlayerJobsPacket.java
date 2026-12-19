@@ -29,10 +29,12 @@ public record ServerboundSyncPlayerJobsPacket() implements CustomPacketPayload {
     public void handle(ServerboundContext context) {
         if (context.player() instanceof JobsServerPlayer serverPlayer) {
             List<Job> jobs = serverPlayer.jobsplus$getJobs();
-            jobs.forEach(job -> Knot.NETWORKING.sendToPlayer(
-                    serverPlayer.jobsplus$getServerPlayer(),
-                    new ClientboundSyncJobPacket(job)
-            ));
+            jobs.stream()
+                    .filter(job -> job != null && job.getJobInstance() != null)
+                    .forEach(job -> Knot.NETWORKING.sendToPlayer(
+                            serverPlayer.jobsplus$getServerPlayer(),
+                            new ClientboundSyncJobPacket(job)
+                    ));
         }
     }
 }
