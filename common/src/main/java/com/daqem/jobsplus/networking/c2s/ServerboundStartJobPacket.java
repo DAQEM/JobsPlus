@@ -4,6 +4,7 @@ import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundOpenJobsScreenPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.knot.Knot;
@@ -55,7 +56,7 @@ public record ServerboundStartJobPacket(ResourceLocation jobLocation) implements
 
             serverPlayer.jobsplus$addNewJob(jobInstance);
             Knot.NETWORKING.sendToPlayer((ServerPlayer) serverPlayer, new ClientboundOpenJobsScreenPacket(
-                    Stream.concat(serverPlayer.jobsplus$getJobs().stream(), serverPlayer.jobsplus$getInactiveJobs().stream()).toList(),
+                    SyncedJobData.fromJobs(Stream.concat(serverPlayer.jobsplus$getJobs().stream(), serverPlayer.jobsplus$getInactiveJobs().stream()).toList()),
                     serverPlayer.jobsplus$getCoins()
             ));
         }

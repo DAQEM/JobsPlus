@@ -1,6 +1,7 @@
 package com.daqem.jobsplus.networking.c2s;
 
 import com.daqem.jobsplus.JobsPlus;
+import com.daqem.jobsplus.networking.data.SyncedJobData;
 import com.daqem.jobsplus.networking.s2c.ClientboundOpenJobsScreenPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
@@ -30,7 +31,7 @@ public record ServerboundOpenJobsScreenPacket() implements CustomPacketPayload {
         if (context.player() instanceof JobsServerPlayer jobsServerPlayer) {
             List<Job> inactiveJobs = jobsServerPlayer.jobsplus$getInactiveJobs();
             Knot.NETWORKING.sendToPlayer(jobsServerPlayer.jobsplus$getServerPlayer(), new ClientboundOpenJobsScreenPacket(
-                    Stream.concat(jobsServerPlayer.jobsplus$getJobs().stream(), inactiveJobs.stream()).toList(),
+                    SyncedJobData.fromJobs(Stream.concat(jobsServerPlayer.jobsplus$getJobs().stream(), inactiveJobs.stream()).toList()),
                     jobsServerPlayer.jobsplus$getCoins()
             ));
         }
