@@ -94,6 +94,8 @@ cases:
       - assert:
           expr: "!(dbg_removed.output contains 'jobsplus:miner')"
           message: "Removed job must no longer be in ArcLib action holders"
+      - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i ACTIVE", save_as: pu_missing }
+      - assert: { expr: "!pu_missing.success", message: "Setting a powerup on a job the player does not have must fail cleanly instead of throwing" }
       - server.run_command: { command: "jobsplus toggleexp", as_player: "alice", save_as: exp_off }
       - assert: { expr: "exp_off.success" }
       - server.run_command: { command: "jobsplus toggleexp", as_player: "alice", save_as: exp_on }
