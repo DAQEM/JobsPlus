@@ -1,7 +1,7 @@
 package com.daqem.jobsplus.client.gui.jobs.widgets;
 
 import com.daqem.jobsplus.JobsPlus;
-import com.daqem.jobsplus.mixin.client.AbstractScrollAreaAccessor;
+import com.daqem.uilib.api.widget.IScrollAreaAccessor;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,13 +29,13 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
 
     @Override
     public boolean updateScrolling(MouseButtonEvent event) {
-        ((AbstractScrollAreaAccessor) this).jobsplus$setScrolling(this.scrollable()
+        ((IScrollAreaAccessor) this).uilib$setScrolling(this.scrollable()
                 && this.isValidClickButton(event.buttonInfo())
                 && event.x() >= this.scrollBarX()
                 && event.x() <= this.scrollBarX() + SCROLL_HANDLE_WIDTH
                 && event.y() >= this.getY()
                 && event.y() < this.getBottom());
-        return ((AbstractScrollAreaAccessor) this).jobsplus$getScrolling();
+        return ((IScrollAreaAccessor) this).uilib$isScrolling();
     }
 
     protected int scrollBarX() {
@@ -75,7 +75,7 @@ public abstract class AbstractScrollWidget extends ScrollContainerWidget {
                     scrollerHeight
             );
             if (this.isOverScrollbar(mouseX, mouseY)) {
-                guiGraphics.requestCursor(((AbstractScrollAreaAccessor) this).jobsplus$getScrolling() ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+                guiGraphics.requestCursor(((IScrollAreaAccessor) this).uilib$isScrolling() ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
             }
         }
     }

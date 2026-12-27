@@ -1,8 +1,6 @@
 package com.daqem.jobsplus.mixin;
 
 import com.daqem.arc.api.action.holder.IActionHolder;
-import com.daqem.arc.api.player.ArcServerPlayer;
-import com.daqem.jobsplus.config.JobsPlusConfig;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobManager;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
@@ -10,38 +8,25 @@ import com.daqem.jobsplus.level.JobsPlusLevelData;
 import com.daqem.jobsplus.level.JobsPlusServerLevel;
 import com.daqem.jobsplus.networking.s2c.ClientboundDeleteJobPacket;
 import com.daqem.jobsplus.player.JobsServerPlayer;
-import com.daqem.jobsplus.player.ServerPlayerData;
 import com.daqem.jobsplus.player.job.Job;
 import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.knot.Knot;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Mixin(ServerPlayer.class)
 public abstract class MixinServerPlayer extends Player implements JobsServerPlayer {
-
-    @Shadow public abstract void sendSystemMessage(Component component, boolean bl);
 
     @Unique
     private List<Job> jobsplus$jobs = new ArrayList<>();
@@ -190,74 +175,13 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         this.jobsplus$isCoinsEnabled = enabled;
     }
 
-    @Inject(at = @At("TAIL"), method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V")
-    public void restoreFrom(ServerPlayer oldPlayer, boolean alive, CallbackInfo ci) {
-        if (oldPlayer instanceof JobsServerPlayer oldJobsServerPlayer) {
-            this.jobsplus$jobs = oldJobsServerPlayer.jobsplus$getJobs();
-            this.jobsplus$coins = oldJobsServerPlayer.jobsplus$getCoins();
-            this.jobsplus$isExpEnabled = oldJobsServerPlayer.jobsplus$isExpEnabled();
-            this.jobsplus$isCoinsEnabled = oldJobsServerPlayer.jobsplus$isCoinsEnabled();
-
-            this.jobsplus$jobs.forEach(job -> {
-                job.setPlayer(this);
-                job.markPowerupsDirty();
-            });
-
-            if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
-                List<IActionHolder> iActionHolders = this.jobsplus$getActionHolders();
-                arcServerPlayer.arc$addActionHolders(new ArrayList<>(iActionHolders));
-            }
-        }
+    @Override
+    public void jobsplus$setJobs(List<Job> jobs) {
+        this.jobsplus$jobs = jobs;
     }
 
-    @Inject(at = @At("TAIL"), method = "triggerDimensionChangeTriggers")
-    private void triggerDimensionChangeTriggers(ServerLevel oldLevel, CallbackInfo ci) {
-        this.jobsplus$jobs.forEach(Job::markPowerupsDirty);
-    }
-
-    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData")
-    public void addAdditionalSaveData(ValueOutput valueOutput, CallbackInfo ci) {
-        valueOutput.store("JobsPlus", ServerPlayerData.CODEC, new ServerPlayerData(
-                this.jobsplus$jobs,
-                this.jobsplus$coins)
-        );
-    }
-
-    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData")
-    public void readAdditionalSaveData(ValueInput valueInput, CallbackInfo ci) {
-        valueInput.read("JobsPlus", ServerPlayerData.CODEC).ifPresent(serverPlayerData -> {
-            this.jobsplus$jobs = serverPlayerData.jobs().stream()
-                    .filter(job -> job.getJobInstance() != null)
-                    .peek(job -> job.setPlayer(this))
-                    .collect(Collectors.toCollection(ArrayList::new));
-            this.jobsplus$coins = serverPlayerData.coins();
-
-            if (jobsplus$getServerPlayer() instanceof ArcServerPlayer arcServerPlayer) {
-                arcServerPlayer.arc$addActionHolders(this.jobsplus$getActionHolders());
-            }
-        });
-
-        jobsplus$getLevelData().jobsplus$validateAndSync(this, this.jobsplus$jobs);
-    }
-
-    @Inject(at = @At("TAIL"), method = "tick()V")
-    public void tickTail(CallbackInfo ci) {
-        for (Job job : jobsplus$jobs) {
-            job.tick();
-
-            MutableComponent msg = job.getExperienceGainMessage();
-            if (msg != null) {
-                this.sendSystemMessage(msg, true);
-            }
-            job.getExpCollector().clear();
-        }
-    }
-
-    @Inject(at = @At("HEAD"), method = "die")
-    public void dieHead(DamageSource damageSource, CallbackInfo ci) {
-        if (JobsPlusConfig.loseExpOnDeath.get()) {
-            Double percentLoss = JobsPlusConfig.expLossPercentage.get();
-            jobsplus$jobs.forEach(job -> job.setExperience(job.getExperience() * (1.0 - percentLoss)));
-        }
+    @Override
+    public void jobsplus$setCoinsRaw(double coins) {
+        this.jobsplus$coins = coins;
     }
 }
