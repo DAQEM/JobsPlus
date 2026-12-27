@@ -22,10 +22,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -33,9 +31,6 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -192,8 +187,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         this.jobsplus$isCoinsEnabled = enabled;
     }
 
-    @Inject(at = @At("TAIL"), method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V")
-    public void restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
+    @Override
+    public void jobsplus$copyFrom(ServerPlayer oldPlayer) {
         if (oldPlayer instanceof JobsServerPlayer oldJobsServerPlayer) {
             this.jobsplus$jobs = oldJobsServerPlayer.jobsplus$getJobs();
             this.jobsplus$coins = oldJobsServerPlayer.jobsplus$getCoins();
@@ -212,13 +207,13 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         }
     }
 
-    @Inject(at = @At("TAIL"), method = "triggerDimensionChangeTriggers")
-    private void triggerDimensionChangeTriggers(ServerLevel oldLevel, CallbackInfo ci) {
+    @Override
+    public void jobsplus$markPowerupsDirty() {
         this.jobsplus$jobs.forEach(Job::markPowerupsDirty);
     }
 
-    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
-    public void addAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+    @Override
+    public void jobsplus$save(CompoundTag compound) {
         ServerPlayerData.CODEC.encodeStart(NbtOps.INSTANCE, new ServerPlayerData(
                         this.jobsplus$jobs,
                         this.jobsplus$coins,
@@ -228,8 +223,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
                 .ifPresent(tag -> compound.put("JobsPlus", tag));
     }
 
-    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V")
-    public void readAdditionalSaveData(CompoundTag compound, CallbackInfo ci) {
+    @Override
+    public void jobsplus$load(CompoundTag compound) {
         Optional.ofNullable(compound.get("JobsPlus")).flatMap(tag -> ServerPlayerData.CODEC.parse(NbtOps.INSTANCE, tag)
                 .resultOrPartial(error -> JobsPlus.API.LOGGER.error("Failed to load Jobs+ data of player {}: {}", this.getStringUUID(), error))
         ).ifPresent(serverPlayerData -> {
@@ -249,8 +244,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         jobsplus$getLevelData().jobsplus$validateAndSync(this, this.jobsplus$jobs);
     }
 
-    @Inject(at = @At("TAIL"), method = "tick()V")
-    public void tickTail(CallbackInfo ci) {
+    @Override
+    public void jobsplus$tick() {
         for (Job job : jobsplus$jobs) {
             job.tick();
 
@@ -262,8 +257,8 @@ public abstract class MixinServerPlayer extends Player implements JobsServerPlay
         }
     }
 
-    @Inject(at = @At("HEAD"), method = "die(Lnet/minecraft/world/damagesource/DamageSource;)V")
-    public void dieHead(DamageSource source, CallbackInfo ci) {
+    @Override
+    public void jobsplus$onDeath() {
         if (JobsPlusConfig.loseExpOnDeath.get()) {
             Double percentLoss = JobsPlusConfig.expLossPercentage.get();
             jobsplus$jobs.forEach(job -> job.setExperience(job.getExperience() * (1.0 - percentLoss)));
