@@ -7,6 +7,8 @@ import com.daqem.jobsplus.player.job.powerup.Powerup;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public interface JobsServerPlayer extends JobsPlayer {
 
     ServerPlayer jobsplus$getServerPlayer();
@@ -14,4 +16,8 @@ public interface JobsServerPlayer extends JobsPlayer {
     @Nullable Powerup jobsplus$getPowerup(PowerupInstance powerupInstance);
 
     JobsPlusLevelData jobsplus$getLevelData();
+
+    void jobsplus$setJobs(List<Job> jobs);
+
+    void jobsplus$setCoinsRaw(double coins);
 }
