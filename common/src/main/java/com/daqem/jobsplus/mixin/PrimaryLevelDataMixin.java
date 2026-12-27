@@ -4,28 +4,15 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.daqem.jobsplus.level.JobsPlusLevelData;
 import com.daqem.jobsplus.player.LeaderboardPlayer;
 import com.daqem.jobsplus.player.job.Job;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.Lifecycle;
-import com.mojang.serialization.OptionalDynamic;
 
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 
 @Mixin(PrimaryLevelData.class)
@@ -127,38 +114,5 @@ public class PrimaryLevelDataMixin implements JobsPlusLevelData {
         for (Job job : currentJobs) {
             this.jobsplus$updatePlayerEntry(player, job);
         }
-    }
-
-    @Inject(method = "<init>(Lnet/minecraft/nbt/CompoundTag;ZLnet/minecraft/core/BlockPos;FJJIIIZIZZZLnet/minecraft/world/level/border/WorldBorder$Settings;IILjava/util/UUID;Ljava/util/Set;Ljava/util/Set;Lnet/minecraft/world/level/timers/TimerQueue;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/world/level/dimension/end/EndDragonFight$Data;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/levelgen/WorldOptions;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;)V", at = @At("RETURN"))
-    private void constructorInit(CallbackInfo ci) {
-        this.jobsplus$playerJobEntries = new HashMap<>();
-    }
-
-    @Inject(method = "parse(Lcom/mojang/serialization/Dynamic;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lnet/minecraft/world/level/levelgen/WorldOptions;Lcom/mojang/serialization/Lifecycle;)Lnet/minecraft/world/level/storage/PrimaryLevelData;", at = @At("RETURN"))
-    private static <T> void parse(Dynamic<T> input, LevelSettings settings, PrimaryLevelData.SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle worldGenSettingsLifecycle, CallbackInfoReturnable<PrimaryLevelData> cir) {
-        OptionalDynamic<T> optionalDynamic = input.get("JobsPlusLeaderboard");
-
-        List<LeaderboardPlayer> players = optionalDynamic.get("players")
-                .asStream()
-                .map(LeaderboardPlayer::deserialize)
-                .toList();
-
-        if (cir.getReturnValue() instanceof JobsPlusLevelData data) {
-            data.jobsplus$setPlayerJobEntries(players.stream()
-                    .collect(HashMap::new, (map, player) ->
-                            map.computeIfAbsent(player.getUuid(), k -> new HashMap<>()).put(player.getJobLocation(), player), HashMap::putAll)
-            );
-        }
-    }
-
-    @Inject(method = "setTagData(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"))
-    private void setTagData(RegistryAccess registry, CompoundTag tag, @Nullable CompoundTag playerTag, CallbackInfo ci) {
-        CompoundTag leaderboardTag = new CompoundTag();
-        ListTag playersTag = new ListTag();
-        this.jobsplus$playerJobEntries.values().forEach(jobMap ->
-                jobMap.values().forEach(player -> playersTag.add(player.toNbt()))
-        );
-        leaderboardTag.put("players", playersTag);
-        tag.put("JobsPlusLeaderboard", leaderboardTag);
     }
 }
