@@ -342,6 +342,7 @@
     "jobsplus.error.powerup_already_owned": "You already own the powerup '%s'.",
     "jobsplus.error.could_not_add_powerup": "Could not add powerup '%s' to your account. Please contact an administrator.",
 
+    "jobsplus.reward.job_exp.target": "%s: %s",
     "arc.reward.job_exp": "Job Experience",
     "arc.reward.description.job_exp": "Get between %s and %s job experience.",
     "arc.reward.job_exp_multiplier": "Job Experience Multiplier",

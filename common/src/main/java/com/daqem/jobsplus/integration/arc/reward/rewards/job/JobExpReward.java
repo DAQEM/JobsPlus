@@ -13,23 +13,42 @@ import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 public class JobExpReward extends AbstractReward {
 
     private final INumberProvider min;
     private final INumberProvider max;
+    private final @Nullable Identifier jobLocation;
 
     public JobExpReward(double chance, int priority, INumberProvider min, INumberProvider max) {
+        this(chance, priority, min, max, null);
+    }
+
+    /** An explicit job overrides the source holder. A null target requires a job holder. */
+    public JobExpReward(double chance, int priority, INumberProvider min, INumberProvider max, @Nullable Identifier jobLocation) {
         super(chance, priority);
         this.min = min;
         this.max = max;
+        this.jobLocation = jobLocation;
+    }
+
+    /** Returns the configured target, or null for a holder-relative reward. */
+    public @Nullable Identifier getJobLocation() {
+        return jobLocation;
     }
 
     @Override
     public Component getDescription() {
-        return this.getDescription(this.min.getDescription(), this.max.getDescription());
+        Component range = this.getDescription(min.getDescription(), max.getDescription());
+        if (jobLocation == null) return range;
+        JobInstance target = JobInstance.of(jobLocation);
+        return Component.translatable("jobsplus.reward.job_exp.target",
+                target == null ? Component.literal(jobLocation.toString()) : target.getName(), range);
     }
 
     public INumberProvider getMin() {
@@ -47,24 +66,18 @@ public class JobExpReward extends AbstractReward {
 
     @Override
     public ActionResult apply(ActionData actionData) {
-        if (actionData.getSourceActionHolder() instanceof JobInstance jobInstance) {
-            if (actionData.getPlayer() instanceof JobsServerPlayer jobsServerPlayer) {
-                Job job = jobsServerPlayer.jobsplus$getJob(jobInstance);
-                if (job != null) {
-                    double resolvedMin = min.resolve(actionData);
-                    double resolvedMax = max.resolve(actionData);
+        if (!(actionData.getPlayer() instanceof JobsServerPlayer player)) return new ActionResult();
 
-                    if (resolvedMin > resolvedMax) {
-                        double temp = resolvedMin;
-                        resolvedMin = resolvedMax;
-                        resolvedMax = temp;
-                    }
+        JobInstance target = jobLocation != null ? JobInstance.of(jobLocation)
+                : actionData.getSourceActionHolder() instanceof JobInstance source ? source : null;
+        if (target == null) return new ActionResult();
+        Job job = player.jobsplus$getJob(target);
+        if (job == null || job.getLevel() <= 0) return new ActionResult();
 
-                    double exp = resolvedMin + (resolvedMax - resolvedMin) * actionData.getPlayer().arc$getPlayer().getRandom().nextDouble();
-                    job.addExperience(exp);
-                }
-            }
-        }
+        double a = min.resolve(actionData);
+        double b = max.resolve(actionData);
+        double roll = actionData.getPlayer().arc$getPlayer().getRandom().nextDouble();
+        job.addExperience(Math.min(a, b) + Math.abs(a - b) * roll);
         return new ActionResult();
     }
 
@@ -75,7 +88,8 @@ public class JobExpReward extends AbstractReward {
                     chance,
                     priority,
                     getNumberProvider(jsonObject, "min", new ConstantNumberProvider(0.0)),
-                    getNumberProvider(jsonObject, "max", new ConstantNumberProvider(0.0))
+                    getNumberProvider(jsonObject, "max", new ConstantNumberProvider(0.0)),
+                    getOptionalIdentifier(jsonObject, "job")
             );
         }
 
@@ -85,7 +99,8 @@ public class JobExpReward extends AbstractReward {
                     chance,
                     priority,
                     INumberProviderSerializer.fromNetworkStatic(buf),
-                    INumberProviderSerializer.fromNetworkStatic(buf)
+                    INumberProviderSerializer.fromNetworkStatic(buf),
+                    buf.readNullable(FriendlyByteBuf::readIdentifier)
             );
         }
 
@@ -94,6 +109,7 @@ public class JobExpReward extends AbstractReward {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.min, buf);
             INumberProviderSerializer.toNetwork(type.max, buf);
+            buf.writeNullable(type.jobLocation, FriendlyByteBuf::writeIdentifier);
         }
     }
 }

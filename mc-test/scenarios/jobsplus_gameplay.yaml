@@ -73,6 +73,9 @@ cases:
       - assert: { expr: "exp.success", message: "Setting miner experience to 10 must succeed" }
       - server.run_command: { command: "job set coins alice 250", save_as: coins }
       - assert: { expr: "coins.success", message: "Setting coins to 250 must succeed" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "jobsplus_test_arc", as_player: "alice", save_as: arc_test }
+      - assert: { expr: "arc_test.success && arc_test.output contains 'Arc checks passed'", message: "Arc job rewards, conditions, trigger and sync must work" }
       - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i ACTIVE", save_as: pu_on }
       - assert: { expr: "pu_on.success", message: "Activating miner pickaxe_efficiency_i powerup must succeed" }
       - server.wait_ticks: { ticks: 5 }

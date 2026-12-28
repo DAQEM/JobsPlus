@@ -59,6 +59,10 @@ public class ActionItemComponent extends EmptyComponent {
                 JobsPlus.API.translatable("gui.jobs.experience.reward", minDesc) :
                 JobsPlus.API.translatable("gui.jobs.experience.reward.range", minDesc, maxDesc);
 
+        if (jobExpReward.getJobLocation() != null) {
+            experienceText = jobExpReward.getDescription();
+        }
+
         MultiLineTextComponent experienceComponent = new MultiLineTextComponent(0, nameComponent.getHeight(), getWidth(), experienceText, 0xFF1E1410);
 
         ConditionsComponent conditionsComponent = new ConditionsComponent(action.getConditions(), parentBounds);

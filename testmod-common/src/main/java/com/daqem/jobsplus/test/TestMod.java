@@ -11,6 +11,7 @@ public class TestMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static void init() {
+        ArcIntegrationTest.register();
     }
 
     public static Identifier getId(String id) {

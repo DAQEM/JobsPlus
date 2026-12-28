@@ -4,6 +4,11 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Arc job XP rewards accept an optional `job` ID, including rewards without a job holder. Existing data packs keep holder-relative behavior. Update clients and servers together for the new reward packet.
+
 ## [23.2.1] - 2026-12-19
 
 ### Fixed
