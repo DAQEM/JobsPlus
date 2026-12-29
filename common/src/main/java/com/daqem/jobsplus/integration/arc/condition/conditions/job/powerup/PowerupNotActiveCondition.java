@@ -4,8 +4,9 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.data.ActionData;
-import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
 import com.daqem.jobsplus.player.JobsPlayer;
@@ -15,6 +16,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
@@ -53,15 +55,27 @@ public class PowerupNotActiveCondition extends AbstractCondition {
     }
 
     @Override
-    public Component getDescription() {
+    public ItemStack getIcon() {
         PowerupInstance powerupInstance = PowerupInstance.of(powerupThatShouldNotBeActiveLocation);
-        if (powerupInstance == null) {
-            return JobsPlus.API.literal("ERROR: Powerup not found: '" + powerupThatShouldNotBeActiveLocation.toString() + "'");
-        }
-        return getDescription(powerupInstance.getName());
+        return powerupInstance == null ? ItemStack.EMPTY : powerupInstance.getIconTemplate().create();
+    }
+
+    @Override
+    public Component getDescription() {
+        return getDescription(PowerupInstance.nameOf(powerupThatShouldNotBeActiveLocation));
+    }
+
+    public Identifier getPowerupLocation() {
+        return powerupThatShouldNotBeActiveLocation;
     }
 
     public static class Serializer implements IConditionSerializer<PowerupNotActiveCondition> {
+
+        @Override
+        public void define(ArcFields<PowerupNotActiveCondition> fields) {
+            fields.field("powerup", ArcField.Type.IDENTIFIER, PowerupNotActiveCondition::getPowerupLocation)
+                    .keys("jobsplus.arc.field.powerup", "jobsplus.arc.field.powerup.description");
+        }
 
 
         @Override

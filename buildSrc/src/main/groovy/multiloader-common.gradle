@@ -68,7 +68,8 @@ processResources {
             "fabric_version"          : project.fabric_version,
             "fabric_loader_version"   : project.fabric_loader_version,
             "neoforge_version"        : project.neoforge_version,
-            "knot_version"            : project.knot_version,
+            // Knot development builds report the base version at runtime.
+            "knot_version"            : project.knot_version.split('-questlines[.]')[0],
             "uilib_version"           : project.uilib_version,
             "yamlconfig_version"      : project.yamlconfig_version,
             "arc_version"             : project.arc_version,

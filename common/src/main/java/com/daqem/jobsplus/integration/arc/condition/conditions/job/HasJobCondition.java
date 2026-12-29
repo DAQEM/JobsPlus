@@ -4,6 +4,8 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.data.ActionData;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
@@ -15,6 +17,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 public class HasJobCondition extends AbstractCondition implements IJobCondition {
 
@@ -37,7 +40,7 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition 
                     }
                 }
             }
-        } else {
+        } else if (!actionData.isPreview()) {
             JobsPlus.API.LOGGER.error("Job {} does not exist! Trying to use it in the condition has_job.", jobLocation);
         }
         return false;
@@ -58,15 +61,23 @@ public class HasJobCondition extends AbstractCondition implements IJobCondition 
     }
 
     @Override
-    public Component getDescription() {
+    public ItemStack getIcon() {
         JobInstance jobInstance = JobInstance.of(jobLocation);
-        if (jobInstance == null) {
-            return JobsPlus.API.literal("ERROR: Job not found: '" + this.jobLocation.toString() + "'");
-        }
-        return this.getDescription(jobInstance.getName());
+        return jobInstance == null ? ItemStack.EMPTY : jobInstance.getIconTemplate().create();
+    }
+
+    @Override
+    public Component getDescription() {
+        return this.getDescription(JobInstance.nameOf(jobLocation));
     }
 
     public static class Serializer implements IConditionSerializer<HasJobCondition> {
+
+        @Override
+        public void define(ArcFields<HasJobCondition> fields) {
+            fields.field("job", ArcField.Type.IDENTIFIER, HasJobCondition::getJobLocation)
+                    .keys("jobsplus.arc.field.job", "jobsplus.arc.field.job.description");
+        }
 
         @Override
         public HasJobCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

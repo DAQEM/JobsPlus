@@ -9,10 +9,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Arc job XP rewards accept an optional `job` ID, including rewards without a job holder. Existing data packs keep holder-relative behavior. Update clients and servers together for the new reward packet.
 - Job status bar `scale`, `opacity` and `visible` client settings. Existing configs get the defaults (1.0, 1.0, true).
+- Arc field definitions for every Jobs+ action, condition and reward, so `ArcCodecs` can encode them and editors such as Questlines can build forms. Existing JSON and packet formats are unchanged.
+- Job and powerup icons for the `has_job`, `job_level`, `has_powerup_activated` and `powerup_not_active` conditions.
 
 ### Changed
 - The HUD editor now uses UILib's shared editor. It adds keyboard moves, anchor changes, scaling, opacity and hiding. Saved alignments and offsets still produce the same screen position, and the editor reuses the in-game sizing code. Requires the UILib build with `com.daqem.uilib.gui.hud`.
+- The jobs screen now uses Arc's shared condition descriptions, icon expansion and preview evaluation instead of its own copies.
+- Conditions and rewards that refer to a missing job or powerup now show its ID instead of an untranslated error. Previews no longer log missing definitions.
+- Requires the ArcLib build with `com.daqem.arc.api.definition` (development coordinate `23.3.0-questlines.2`) and the matching Knot build.
 - Aligned the `mc-test` dependency pins with `gradle.properties`, and the NeoForge test mod now also loads its client hooks.
+
+### Fixed
+- The `job_exp_multiplier` reward description now shows the job name.
+- Added the missing name and description for the `has_powerup_activated` condition.
 
 ## [23.2.1] - 2026-12-19
 

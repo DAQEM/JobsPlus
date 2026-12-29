@@ -26,6 +26,25 @@ The optional `job` takes precedence over any source holder. Missing definitions 
 
 Java integrations can use `new JobExpReward(chance, priority, min, max, jobId)`. The original four-argument constructor still uses the holder. `getJobLocation()` returns null for that case. The packet adds a nullable identifier after the bounds, so update clients and servers together.
 
+## Arc definitions and previews
+
+Every Jobs+ type implements `define`, so `ArcCodecs.definitions(resourceId)` lists them with `supportsEncoding()` set and `ArcCodecs.condition/reward/action` can decode and re-encode them. The fields are:
+
+| Type | Fields |
+|---|---|
+| `jobsplus:job_exp` (reward) | `min`, `max` (number providers, default 0), `job` (optional, derived from the source job holder) |
+| `jobsplus:job_coin` (reward) | `amount` (required) |
+| `jobsplus:job_exp_multiplier` (reward) | `job`, `multiplier` (required) |
+| `jobsplus:has_job` (condition) | `job` (required) |
+| `jobsplus:job_level` (condition) | `job` (optional, derived from the source job holder), `level` (number provider, default 0) |
+| `jobsplus:job_experience_percentage` (condition) | `percentage` (0 to 100, uses the source job holder) |
+| `jobsplus:has_powerup_activated`, `jobsplus:powerup_not_active` (conditions) | `powerup` (required) |
+| `jobsplus:on_job_exp`, `jobsplus:on_job_level_up` (actions) | Arc's standard action fields only |
+
+Labels use `jobsplus.<kind>.<path>` and `jobsplus.arc.field.<name>`. Job and powerup IDs are plain `IDENTIFIER` fields without a `registry()` picker, because Jobs+ loads them from data packs rather than a Minecraft registry. An editor can list `JobManager.getInstance().getJobs()` and `PowerupManager.getInstance().getAllPowerups()` for suggestions.
+
+`condition.describe()` and `getIcon()` return the job or powerup icon as a fresh stack. If the definition is missing they return an empty stack and the ID as the name. Jobs+ conditions are read-only and work with `ConditionEvaluator`. Holder-relative conditions such as `job_experience_percentage` fail rather than report missing data when the preview has no job holder, so set the source holder on the preview context.
+
 ## HUD editor
 
 `/jobsplus hud` opens `com.daqem.jobsplus.client.gui.hud.HudEditorScreen`, which extends UILib's `com.daqem.uilib.gui.hud.HudEditorScreen`. Jobs+ registers one `HudElement`, the job status bars, which is built from `JobsStatusBarsComponent.element()`. The gameplay HUD draws the same element, so the preview and the game use the same size and position.

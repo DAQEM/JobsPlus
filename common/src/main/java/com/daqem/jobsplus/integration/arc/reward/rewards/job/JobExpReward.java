@@ -1,6 +1,8 @@
 package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.reward.AbstractReward;
@@ -46,9 +48,7 @@ public class JobExpReward extends AbstractReward {
     public Component getDescription() {
         Component range = this.getDescription(min.getDescription(), max.getDescription());
         if (jobLocation == null) return range;
-        JobInstance target = JobInstance.of(jobLocation);
-        return Component.translatable("jobsplus.reward.job_exp.target",
-                target == null ? Component.literal(jobLocation.toString()) : target.getName(), range);
+        return Component.translatable("jobsplus.reward.job_exp.target", JobInstance.nameOf(jobLocation), range);
     }
 
     public INumberProvider getMin() {
@@ -82,6 +82,16 @@ public class JobExpReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<JobExpReward> {
+
+        @Override
+        public void define(ArcFields<JobExpReward> fields) {
+            fields.field("min", ArcField.Type.NUMBER_PROVIDER, JobExpReward::getMin).optional(0);
+            fields.field("max", ArcField.Type.NUMBER_PROVIDER, JobExpReward::getMax).optional(0);
+            fields.field("job", ArcField.Type.IDENTIFIER, JobExpReward::getJobLocation)
+                    .derived("source job holder")
+                    .keys("jobsplus.arc.field.job", "jobsplus.arc.field.job.description");
+        }
+
         @Override
         public JobExpReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new JobExpReward(

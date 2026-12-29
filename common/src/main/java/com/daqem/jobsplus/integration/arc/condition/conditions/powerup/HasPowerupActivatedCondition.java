@@ -4,6 +4,8 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.data.ActionData;
 import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
@@ -13,7 +15,9 @@ import com.daqem.jobsplus.player.job.powerup.Powerup;
 import com.daqem.jobsplus.player.job.powerup.PowerupState;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 public class HasPowerupActivatedCondition extends AbstractCondition  {
 
@@ -39,13 +43,34 @@ public class HasPowerupActivatedCondition extends AbstractCondition  {
                     return powerup != null && powerup.getState() == PowerupState.ACTIVE;
                 }
             }
-        } else {
+        } else if (!actionData.isPreview()) {
             JobsPlus.API.LOGGER.error("Powerup {} does not exist! Trying to use it in the condition has_powerup_activated.", powerupLocation);
         }
         return false;
     }
 
+    @Override
+    public ItemStack getIcon() {
+        PowerupInstance powerupInstance = PowerupInstance.of(powerupLocation);
+        return powerupInstance == null ? ItemStack.EMPTY : powerupInstance.getIconTemplate().create();
+    }
+
+    @Override
+    public Component getDescription() {
+        return getDescription(PowerupInstance.nameOf(powerupLocation));
+    }
+
+    public Identifier getPowerupLocation() {
+        return powerupLocation;
+    }
+
     public static class Serializer implements IConditionSerializer<HasPowerupActivatedCondition> {
+
+        @Override
+        public void define(ArcFields<HasPowerupActivatedCondition> fields) {
+            fields.field("powerup", ArcField.Type.IDENTIFIER, HasPowerupActivatedCondition::getPowerupLocation)
+                    .keys("jobsplus.arc.field.powerup", "jobsplus.arc.field.powerup.description");
+        }
 
         @Override
         public HasPowerupActivatedCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

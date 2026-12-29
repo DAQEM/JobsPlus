@@ -3,6 +3,7 @@ package com.daqem.jobsplus.client.gui.jobs.components;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.action.data.IActionDataType;
+import com.daqem.arc.api.condition.ConditionEvaluator;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.data.ActionData;
@@ -108,19 +109,9 @@ public class ConditionsComponent extends EmptyComponent {
                             .withData(IActionDataType.WORLD, level)
                             .build();
 
-                    for (ICondition refiner : refiningConditions) {
-                        boolean isMet = false;
-
-                        if (refiner instanceof IsOreCondition oreCond) {
-                            isMet = oreCond.isMet(actionData);
-                        } else if (refiner instanceof BlockHardnessCondition bhc) {
-                            isMet = bhc.isMet(actionData);
-                        }
-
-                        if ((!refiner.isInverted() && !isMet) || (refiner.isInverted() && isMet)) {
-                            toRemove.add(block);
-                            break;
-                        }
+                    // Arc's preview applies inversion and never runs rewards or side effects.
+                    if (!ConditionEvaluator.evaluate(actionData, refiningConditions).passed()) {
+                        toRemove.add(block);
                     }
                 }
                 allowedBlocks.removeAll(toRemove);
@@ -144,9 +135,8 @@ public class ConditionsComponent extends EmptyComponent {
                 Set<ItemStack> deniedItems = new HashSet<>();
 
                 for (ICondition condition : itemConditions) {
-                    Set<ItemStack> stacks = new HashSet<>();
-                    if (condition instanceof ItemCondition ic) stacks.add(ic.getItemStack());
-                    else if (condition instanceof ItemsCondition ics) stacks.addAll(ics.getItemStacks(level.registryAccess()));
+                    // Arc expands item IDs and tags into fresh icon stacks.
+                    List<ItemStack> stacks = condition.getIcons(level.registryAccess());
 
                     if (condition.isInverted()) {
                         deniedItems.addAll(stacks);

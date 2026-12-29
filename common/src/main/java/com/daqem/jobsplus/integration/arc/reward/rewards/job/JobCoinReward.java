@@ -2,6 +2,8 @@ package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
 
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -11,7 +13,6 @@ import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.google.gson.JsonObject;
-
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
@@ -44,7 +45,17 @@ public class JobCoinReward extends AbstractReward {
         return this.getDescription(JobsPlus.formatCoin(this.amount));
     }
 
+    public double getAmount() {
+        return amount;
+    }
+
     public static class Serializer implements IRewardSerializer<JobCoinReward> {
+
+        @Override
+        public void define(ArcFields<JobCoinReward> fields) {
+            fields.field("amount", ArcField.Type.NUMBER, JobCoinReward::getAmount)
+                    .keys("jobsplus.arc.field.coins", "jobsplus.arc.field.coins.description");
+        }
 
         @Override
         public JobCoinReward fromJson(JsonObject jsonObject, double chance, int priority) {

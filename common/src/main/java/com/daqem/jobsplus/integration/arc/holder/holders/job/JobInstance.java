@@ -13,6 +13,7 @@ import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance
 import com.daqem.jobsplus.integration.arc.holder.type.JobsPlusActionHolderType;
 import com.google.gson.*;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
@@ -106,6 +107,12 @@ public class JobInstance extends AbstractActionHolder {
     }
 
     @Nullable
+    /** The loaded job's name, or its ID while definitions are missing or still syncing. */
+    public static Component nameOf(Identifier location) {
+        JobInstance instance = of(location);
+        return instance == null ? Component.literal(location.toString()) : instance.getName();
+    }
+
     public static JobInstance of(Identifier location) {
         return JobManager.getInstance().getJobs().get(location);
     }

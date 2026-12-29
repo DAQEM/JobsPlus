@@ -4,6 +4,8 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.data.ActionData;
 import com.daqem.jobsplus.integration.arc.condition.type.JobsPlusConditionType;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
@@ -48,7 +50,18 @@ public class JobExperiencePercentageCondition extends AbstractCondition {
         return getDescription(this.percentage);
     }
 
+    public double getPercentage() {
+        return percentage;
+    }
+
     public static class Serializer implements IConditionSerializer<JobExperiencePercentageCondition> {
+
+        @Override
+        public void define(ArcFields<JobExperiencePercentageCondition> fields) {
+            fields.field("percentage", ArcField.Type.NUMBER, JobExperiencePercentageCondition::getPercentage)
+                    .range(0, 100)
+                    .keys("jobsplus.arc.field.percentage", "jobsplus.arc.field.percentage.description");
+        }
 
         @Override
         public JobExperiencePercentageCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

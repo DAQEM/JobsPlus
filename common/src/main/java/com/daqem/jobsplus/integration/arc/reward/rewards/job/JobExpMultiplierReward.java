@@ -2,12 +2,13 @@ package com.daqem.jobsplus.integration.arc.reward.rewards.job;
 
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
-import com.daqem.jobsplus.JobsPlus;
 import com.daqem.jobsplus.integration.arc.data.type.JobsPlusActionDataType;
 import com.daqem.jobsplus.integration.arc.holder.holders.job.JobInstance;
 import com.daqem.jobsplus.integration.arc.holder.holders.powerup.PowerupInstance;
@@ -15,7 +16,6 @@ import com.daqem.jobsplus.integration.arc.reward.type.JobsPlusRewardType;
 import com.daqem.jobsplus.player.JobsServerPlayer;
 import com.daqem.jobsplus.player.job.Job;
 import com.google.gson.JsonObject;
-
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -67,14 +67,25 @@ public class JobExpMultiplierReward extends AbstractReward {
 
     @Override
     public Component getDescription() {
-        JobInstance jobInstance = JobInstance.of(this.jobLocation);
-        if (jobInstance == null) {
-            return JobsPlus.API.literal("ERROR: Job not found: '" + this.jobLocation.toString() + "'");
-        }
-        return this.getDescription(jobInstance.getName(), this.multiplier);
+        return this.getDescription(JobInstance.nameOf(this.jobLocation), this.multiplier);
+    }
+
+    public Identifier getJobLocation() {
+        return jobLocation;
+    }
+
+    public double getMultiplier() {
+        return multiplier;
     }
 
     public static class Serializer implements IRewardSerializer<JobExpMultiplierReward> {
+
+        @Override
+        public void define(ArcFields<JobExpMultiplierReward> fields) {
+            fields.field("job", ArcField.Type.IDENTIFIER, JobExpMultiplierReward::getJobLocation)
+                    .keys("jobsplus.arc.field.job", "jobsplus.arc.field.job.description");
+            fields.field("multiplier", ArcField.Type.NUMBER, JobExpMultiplierReward::getMultiplier);
+        }
 
         @Override
         public JobExpMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {

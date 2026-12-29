@@ -4,6 +4,8 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.definition.ArcField;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
@@ -18,6 +20,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.ItemStack;
 
 public class JobLevelCondition extends AbstractCondition implements IJobCondition {
 
@@ -70,15 +73,33 @@ public class JobLevelCondition extends AbstractCondition implements IJobConditio
     }
 
     @Override
+    public ItemStack getIcon() {
+        JobInstance jobInstance = isHolderRelative() ? null : JobInstance.of(jobLocation);
+        return jobInstance == null ? ItemStack.EMPTY : jobInstance.getIconTemplate().create();
+    }
+
+    @Override
     public Component getDescription() {
-        JobInstance jobInstance = JobInstance.of(this.jobLocation);
-        if (jobInstance == null) {
-            return JobsPlus.API.literal("ERROR: Job not found");
-        }
-        return this.getDescription(jobInstance.getName(), this.level.getDescription());
+        Component job = isHolderRelative() ? JobsPlus.API.translatable("arc.source_job") : JobInstance.nameOf(jobLocation);
+        return this.getDescription(job, this.level.getDescription());
+    }
+
+    /** True when the condition reads the job from the source holder instead of a configured ID. */
+    public boolean isHolderRelative() {
+        return jobLocation.toString().equals(EMPTY_JOB_LOCATION);
     }
 
     public static class Serializer implements IConditionSerializer<JobLevelCondition> {
+
+        @Override
+        public void define(ArcFields<JobLevelCondition> fields) {
+            fields.field("job", ArcField.Type.IDENTIFIER, c -> c.isHolderRelative() ? null : c.getJobLocation())
+                    .derived("source job holder")
+                    .keys("jobsplus.arc.field.job", "jobsplus.arc.field.job.description");
+            fields.field("level", ArcField.Type.NUMBER_PROVIDER, c -> c.level).optional(0)
+                    .keys("jobsplus.arc.field.job_level", "jobsplus.arc.field.job_level.description");
+        }
+
         @Override
         public JobLevelCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new JobLevelCondition(

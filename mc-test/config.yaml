@@ -8,16 +8,16 @@ launcher:
   loader_extra_mods:
     fabric:
       - "net.fabricmc.fabric-api:fabric-api:0.169.4+26.4"
-      - "com.daqem.knot:knot-fabric:23.3.0"
+      - "com.daqem.knot:knot-fabric:23.3.0-questlines.5f573c8"
       - "com.daqem.uilib:uilib-fabric:23.2.0-questlines.2"
       - "com.daqem.yamlconfig:yamlconfig-fabric:23.2.0"
-      - "com.daqem.arc:arc-fabric:23.2.1"
+      - "com.daqem.arc:arc-fabric:23.3.0-questlines.2"
       - "com.daqem.itemrestrictions:itemrestrictions-fabric:23.1.1"
     neoforge:
-      - "com.daqem.knot:knot-neoforge:23.3.0"
+      - "com.daqem.knot:knot-neoforge:23.3.0-questlines.5f573c8"
       - "com.daqem.uilib:uilib-neoforge:23.2.0-questlines.2"
       - "com.daqem.yamlconfig:yamlconfig-neoforge:23.2.0"
-      - "com.daqem.arc:arc-neoforge:23.2.1"
+      - "com.daqem.arc:arc-neoforge:23.3.0-questlines.2"
       - "com.daqem.itemrestrictions:itemrestrictions-neoforge:23.1.1"
 error_policy:
   fail_on_log_error: true

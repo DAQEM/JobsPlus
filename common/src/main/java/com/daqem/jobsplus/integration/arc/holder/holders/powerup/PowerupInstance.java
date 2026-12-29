@@ -9,6 +9,7 @@ import com.daqem.jobsplus.integration.arc.holder.type.JobsPlusActionHolderType;
 import com.daqem.jobsplus.player.job.powerup.PowerupType;
 import com.google.gson.*;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
@@ -88,6 +89,12 @@ public class PowerupInstance extends AbstractActionHolder {
     }
 
     @Nullable
+    /** The loaded powerup's name, or its ID while definitions are missing or still syncing. */
+    public static Component nameOf(Identifier location) {
+        PowerupInstance instance = of(location);
+        return instance == null ? Component.literal(location.toString()) : instance.getName();
+    }
+
     public static PowerupInstance of(Identifier location) {
         return PowerupManager.getInstance().getAllPowerups().get(location);
     }

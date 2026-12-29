@@ -5,6 +5,7 @@ import com.daqem.arc.api.action.IActionSerializer;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.holder.IActionHolderType;
 import com.daqem.arc.api.condition.ICondition;
+import com.daqem.arc.api.definition.ArcFields;
 import com.daqem.arc.api.reward.IReward;
 import com.daqem.jobsplus.integration.arc.action.type.JobsPlusActionType;
 import com.google.gson.JsonObject;
@@ -25,6 +26,11 @@ public class JobExpAction extends AbstractAction {
     }
 
     public static class Serializer implements IActionSerializer<JobExpAction> {
+
+        /** No properties beyond Arc's standard action fields. */
+        @Override
+        public void define(ArcFields<JobExpAction> fields) {
+        }
 
         @Override
         public JobExpAction fromJson(Identifier location, JsonObject jsonObject, Identifier actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions) {
