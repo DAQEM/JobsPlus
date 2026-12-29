@@ -1,5 +1,6 @@
 package com.daqem.jobsplus.client.event;
 
+import com.daqem.jobsplus.client.gui.hud.HudEditorScreen;
 import com.daqem.jobsplus.client.gui.statusbar.JobsStatusBarsContainerComponent;
 import com.daqem.jobsplus.player.JobsPlayer;
 import com.daqem.knot.Knot;
@@ -14,6 +15,7 @@ public class EventRenderHud {
         AtomicReference<JobsStatusBarsContainerComponent> component = new AtomicReference<>(null);
         Knot.Events.Client.HUD_RENDER.register((graphics, deltaTracker) -> {
             Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.gui.screen() instanceof HudEditorScreen) return;
             Player player = minecraft.player;
             if (player instanceof JobsPlayer jobsPlayer) {
                 if (component.get() == null) {

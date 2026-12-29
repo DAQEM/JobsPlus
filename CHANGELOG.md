@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Arc job XP rewards accept an optional `job` ID, including rewards without a job holder. Existing data packs keep holder-relative behavior. Update clients and servers together for the new reward packet.
+- Job status bar `scale`, `opacity` and `visible` client settings. Existing configs get the defaults (1.0, 1.0, true).
+
+### Changed
+- The HUD editor now uses UILib's shared editor. It adds keyboard moves, anchor changes, scaling, opacity and hiding. Saved alignments and offsets still produce the same screen position, and the editor reuses the in-game sizing code. Requires the UILib build with `com.daqem.uilib.gui.hud`.
+- Aligned the `mc-test` dependency pins with `gradle.properties`, and the NeoForge test mod now also loads its client hooks.
 
 ## [23.2.1] - 2026-12-19
 

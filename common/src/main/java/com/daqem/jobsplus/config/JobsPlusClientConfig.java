@@ -26,6 +26,9 @@ public class JobsPlusClientConfig {
     public static final IConfigEntry<Long> jobStatusBarEmptyColor;
     public static final IConfigEntry<Integer> jobStatusBarWidth;
     public static final IConfigEntry<Boolean> jobStatusBarDetailed;
+    public static final IConfigEntry<Double> jobStatusBarScale;
+    public static final IConfigEntry<Double> jobStatusBarOpacity;
+    public static final IConfigEntry<Boolean> jobStatusBarVisible;
 
     public static final IConfigEntry<Boolean> jobStatusBarBackgroundEnabled;
     public static final IConfigEntry<Long> jobStatusBarBackgroundColor;
@@ -62,6 +65,9 @@ public class JobsPlusClientConfig {
         jobStatusBarEmptyColor = builder.defineLong("empty_color", 0xaaffffffL, 0x00000000, 0xFFFFFFFFL).withComments("The empty color of the job status bars in decimal ARGB format.");
         jobStatusBarWidth = builder.defineInteger("width", 120).withComments("The width of the job status bars.");
         jobStatusBarDetailed = builder.defineBoolean("detailed", true).withComments("If true, the job status bars will show detailed information.");
+        jobStatusBarScale = builder.defineDouble("scale", 1.0, 0.25, 4.0).withComments("The scale of the job status bars. Set it in the HUD editor with Shift + up/down.");
+        jobStatusBarOpacity = builder.defineDouble("opacity", 1.0, 0.0, 1.0).withComments("The opacity of the job status bars, from 0.0 to 1.0.");
+        jobStatusBarVisible = builder.defineBoolean("visible", true).withComments("If false, the job status bars are hidden. Toggle it in the HUD editor with Space.");
         builder.push("background");
         jobStatusBarBackgroundEnabled = builder.defineBoolean("enabled", true).withComments("If true, the job status bar background will be rendered.");
         jobStatusBarBackgroundColor = builder.defineLong("color", 0xaaaaaaaaL, 0x00000000, 0xFFFFFFFFL).withComments("The color of the job status bar background in decimal ARGB format.");

@@ -14,7 +14,12 @@ neoForge {
     }
 }
 
+tasks.named('test') { useJUnitPlatform() }
+
 dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
     // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
@@ -66,4 +71,4 @@ tasks.register('printVersionName') {
     doLast {
         println version
     }
-}
+}

@@ -29,6 +29,7 @@
   "jobsplus.gui.confirmation.cancel": "Cancelar",
   "jobsplus.gui.jobs.leaderboard.no_players": "Nadie ha empezado este trabajo aún.",
   "jobsplus.gui.jobs.back": "Atrás",
+  "jobsplus.gui.hud_editor.bars": "Barras de estado de trabajos",
   "jobsplus.gui.hud_editor.title": "Editor del HUD",
   "jobsplus.gui.hud_editor.instructions": "Arrastra el cuadro para moverlo. Presiona ESC para guardar.",
   "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "Desactivar barra de estado",

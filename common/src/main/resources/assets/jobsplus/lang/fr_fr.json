@@ -29,6 +29,7 @@
   "jobsplus.gui.confirmation.cancel": "Annuler",
   "jobsplus.gui.jobs.leaderboard.no_players": "Aucun joueur n'a encore commencé ce métier.",
   "jobsplus.gui.jobs.back": "Retour",
+  "jobsplus.gui.hud_editor.bars": "Barres de statut des métiers",
   "jobsplus.gui.hud_editor.title": "Éditeur du HUD",
   "jobsplus.gui.hud_editor.instructions": "Glissez la boîte pour la déplacer. ESC pour quitter.",
   "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "Désactiver la barre de statut",

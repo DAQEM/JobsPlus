@@ -29,6 +29,7 @@
   "jobsplus.gui.confirmation.cancel": "Abbrechen",
   "jobsplus.gui.jobs.leaderboard.no_players": "Noch kein Spieler hat diesen Job begonnen.",
   "jobsplus.gui.jobs.back": "Zurück",
+  "jobsplus.gui.hud_editor.bars": "Job-Statusleisten",
   "jobsplus.gui.hud_editor.title": "HUD-Editor",
   "jobsplus.gui.hud_editor.instructions": "Ziehe die Box, um sie zu verschieben. Drücke ESC zum Speichern.",
   "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "Job-Statusleiste deaktivieren",

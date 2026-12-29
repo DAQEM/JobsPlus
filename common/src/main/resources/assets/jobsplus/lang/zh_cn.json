@@ -29,6 +29,7 @@
   "jobsplus.gui.confirmation.cancel": "取消",
   "jobsplus.gui.jobs.leaderboard.no_players": "尚无玩家从事此职业。",
   "jobsplus.gui.jobs.back": "返回",
+  "jobsplus.gui.hud_editor.bars": "职业状态栏",
   "jobsplus.gui.hud_editor.title": "HUD 编辑器",
   "jobsplus.gui.hud_editor.instructions": "拖动方框进行移动。按 ESC 键保存并退出。",
   "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "禁用职业状态栏",

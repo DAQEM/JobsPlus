@@ -76,6 +76,23 @@ cases:
       - server.wait_ticks: { ticks: 5 }
       - server.run_command: { command: "jobsplus_test_arc", as_player: "alice", save_as: arc_test }
       - assert: { expr: "arc_test.success && arc_test.output contains 'Arc checks passed'", message: "Arc job rewards, conditions, trigger and sync must work" }
+      - client.alice.input.key: { key: "key.keyboard.f8", action: "tap" }
+      - server.run_command: { command: "jobsplus hud", as_player: "alice" }
+      - wait_until:
+          timeout_ticks: 60
+          interval_ticks: 2
+          actor: "client.alice"
+          call:
+            client.alice.screen.inspect: { save_as: hud }
+          expr: "hud.open && hud.class_name == 'com.daqem.jobsplus.client.gui.hud.HudEditorScreen'"
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: "hud_before_move" }
+      - client.alice.input.key: { key: "key.keyboard.left", action: "tap" }
+      - client.alice.input.key: { key: "key.keyboard.space", action: "tap" }
+      - client.alice.wait_ticks: { ticks: 4 }
+      - client.alice.screenshot: { name: "hud_hidden", must_differ_from: "hud_before_move" }
+      - client.alice.input.key: { key: "key.keyboard.space", action: "tap" }
+      - client.alice.screen.close: {}
       - server.run_command: { command: "job set powerup alice jobsplus:miner jobsplus:miner/pickaxe_efficiency_i ACTIVE", save_as: pu_on }
       - assert: { expr: "pu_on.success", message: "Activating miner pickaxe_efficiency_i powerup must succeed" }
       - server.wait_ticks: { ticks: 5 }

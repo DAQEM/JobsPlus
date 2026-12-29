@@ -29,6 +29,7 @@
     "jobsplus.gui.confirmation.cancel": "Cancel",
     "jobsplus.gui.jobs.leaderboard.no_players": "No players have started this job yet.",
     "jobsplus.gui.jobs.back": "Back",
+    "jobsplus.gui.hud_editor.bars": "Job status bars",
     "jobsplus.gui.hud_editor.title": "HUD Editor",
     "jobsplus.gui.hud_editor.instructions": "Drag the box to move it. Press ESC to save and exit.",
     "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "Disable Job Status Bar",

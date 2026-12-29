@@ -29,6 +29,7 @@
   "jobsplus.gui.confirmation.cancel": "Отмена",
   "jobsplus.gui.jobs.leaderboard.no_players": "Никто еще не выбрал эту профессию.",
   "jobsplus.gui.jobs.back": "Назад",
+  "jobsplus.gui.hud_editor.bars": "Панели статуса профессий",
   "jobsplus.gui.hud_editor.title": "Редактор HUD",
   "jobsplus.gui.hud_editor.instructions": "Перетащите окно, чтобы переместить его. ESC — сохранить и выйти.",
   "jobsplus.gui.jobs.job_status_bar.toggle.enabled": "Скрыть панель статуса",
