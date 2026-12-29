@@ -4,7 +4,7 @@ All notable changes to Jobs+ are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [23.3.0] - 2026-12-29
 
 ### Added
 - Arc job XP rewards accept an optional `job` ID, including rewards without a job holder. Existing data packs keep holder-relative behavior. Update clients and servers together for the new reward packet.
@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The HUD editor now uses UILib's shared editor. It adds keyboard moves, anchor changes, scaling, opacity and hiding. Saved alignments and offsets still produce the same screen position, and the editor reuses the in-game sizing code. Requires the UILib build with `com.daqem.uilib.gui.hud`.
 - The jobs screen now uses Arc's shared condition descriptions, icon expansion and preview evaluation instead of its own copies.
 - Conditions and rewards that refer to a missing job or powerup now show its ID instead of an untranslated error. Previews no longer log missing definitions.
-- Requires the ArcLib build with `com.daqem.arc.api.definition` (development coordinate `23.3.0-questlines.2`) and the matching Knot build.
+- Requires Knot `23.4.0`, UILib `23.2.0`, YAMLConfig `23.3.0`, ArcLib `23.3.0`, and ItemRestrictions `23.2.0`.
 - Aligned the `mc-test` dependency pins with `gradle.properties`, and the NeoForge test mod now also loads its client hooks.
 
 ### Fixed
